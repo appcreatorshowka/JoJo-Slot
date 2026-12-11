@@ -346,6 +346,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 479502824}
+  - component: {fileID: 479502825}
   m_Layer: 0
   m_Name: AnimeController
   m_TagString: Untagged
@@ -368,6 +369,18 @@ Transform:
   m_Children: []
   m_Father: {fileID: 1703587238}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &479502825
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 479502823}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e2c588962d20b5f46b437966bb9742ea, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::AnimeManager
 --- !u!1 &519420028
 GameObject:
   m_ObjectHideFlags: 0
@@ -2416,6 +2429,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::GameManager
   reel: {fileID: 1981188804}
+  animeManager: {fileID: 479502825}
+  bonusProbability: 50
 --- !u!4 &1736606545
 Transform:
   m_ObjectHideFlags: 0
@@ -2613,11 +2628,10 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Reel
   numberRect: {fileID: 1381281801}
-  speed: 2500
-  totalDuration: 1.2
-  stopDuration: 0.2
   powerText: {fileID: 1726241094}
   frameImage: {fileID: 468719735}
+  speed: 2500
+  stopDuration: 0.2
 --- !u!1 &2004664271
 GameObject:
   m_ObjectHideFlags: 0

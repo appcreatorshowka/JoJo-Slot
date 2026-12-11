@@ -1,217 +1,565 @@
 
 using System.Collections;
+using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
-using System.Collections.Generic;
 using UnityEngine.UI;
 
 public class Reel : MonoBehaviour
 {
     [Header("References")]
-    [SerializeField] private RectTransform numberRect; // 数字が表示されるRectTransform
-
-    [Header("Spin Settings")]
-    [SerializeField] private float speed = 1200f; // スピンの速度
-    [SerializeField] private float totalDuration = 1.2f; // スピンの合計時間
-    [SerializeField] private float stopDuration = 0.2f; // スピンを止めるための時間
-
+    [SerializeField] private RectTransform numberRect;
     [SerializeField] private TMP_Text powerText;
-
     [SerializeField] private Image frameImage;
 
-    private TMP_Text numberText; // TextMeshProのテキストコンポーネント
-    private List<string> numbers = new List<string>(); // 数字のリスト
+    [Header("Spin Settings")]
+    [SerializeField] private float speed = 1200f;
+    [SerializeField] private float stopDuration = 0.2f;
 
-    private float lineHeight; // 1行の高さ
-    private float currentOffset; // 現在のオフセット位置
-    private bool isSpinning; // スピン中かどうかのフラグ
+    private float totalDuration;
 
-    public string Result { get; private set; } // スピンの結果として選ばれた数字
+    private TMP_Text numberText;
+
+    private List<string> numbers = new List<string>();
+    private List<string> normalNumbers = new List<string>();
+
+    private float lineHeight;
+    private float currentOffset;
+
+    // ★状態管理
+    private bool isSpinning;
+    private bool isBonusSpin;
+
+    private Coroutine rainbowCoroutine;
+
+    // ★当選数字
+    private string targetResult;
+
+    // ★リールの初期位置
+    private float initialY;
+
+    public string Result { get; private set; }
+
+
+    // ========================================
+    // 初期設定
+    // ========================================
 
     private void Start()
     {
-        numberText = numberRect.GetComponent<TMP_Text>(); // TextMeshProのテキストコンポーネントを取得
+        numberText = numberRect.GetComponent<TMP_Text>();
 
-        string[] originalNumbers = // 数字のリストを改行で分割して取得
-            numberText.text.Trim().Split('\n'); // 改行で分割して配列にする
+        // ★通常モードは必ず01～09
+        normalNumbers.Clear();
 
-        numbers = new List<string>(originalNumbers); // 数字のリストを初期化
-
-        numberText.text = string.Join("\n", numbers); // 数字のリストを改行で結合してテキストに設定
-        numberText.ForceMeshUpdate(); // メッシュを強制的に更新して、テキストの情報を取得
-
-        TMP_TextInfo info = numberText.textInfo; // テキストの情報を取得
-
-        if (info.lineCount < 2) // 2行以上の数字が必要
+        for (int i = 1; i <= 9; i++)
         {
-            Debug.LogError("数字が2行以上必要です"); // エラーメッセージを表示
-            return; // 処理を中断
+            normalNumbers.Add(i.ToString("00"));
         }
 
-        lineHeight = Mathf.Abs( // 1行の高さを計算
-            info.lineInfo[0].baseline - // 1行目のベースライン
-            info.lineInfo[1].baseline // 2行目のベースライン
+        numbers = new List<string>(normalNumbers);
+
+        // 通常数字を表示
+        numberText.text = string.Join("\n", numbers);
+        numberText.ForceMeshUpdate();
+
+        ResetNumberColors();
+
+        TMP_TextInfo info = numberText.textInfo;
+
+        if (info.lineCount < 2)
+        {
+            Debug.LogError("数字が2行以上必要です");
+            return;
+        }
+
+        lineHeight = Mathf.Abs(
+            info.lineInfo[0].baseline -
+            info.lineInfo[1].baseline
         );
 
-        currentOffset = 0f; // 現在のオフセット位置を初期化
+        // ★初期位置を保存
+        initialY = numberRect.anchoredPosition.y;
+        currentOffset = initialY;
 
-        Debug.Log("Line Height: " + lineHeight); // 1行の高さをデバッグログに表示
+        Debug.Log("Line Height: " + lineHeight);
     }
 
-    public void StartSpin(float duration) // スピンを開始するメソッド
-    {
-        if (isSpinning) return; // すでにスピン中の場合は何もしない
 
-        StartCoroutine(Spin()); // スピンのコルーチンを開始
+    // ========================================
+    // リール位置リセット
+    // ========================================
+
+    private void ResetReelPosition()
+    {
+        currentOffset = initialY;
+
+        Vector2 pos = numberRect.anchoredPosition;
+        pos.y = initialY;
+
+        numberRect.anchoredPosition = pos;
     }
 
-    private IEnumerator Spin() // スピンのコルーチン
+
+    // ========================================
+    // 通常スピン
+    // ========================================
+
+    public void StartSpin(float duration)
     {
-        isSpinning = true; // スピン中フラグを立てる
+        if (isSpinning) return;
 
-        float spinDuration = // スピンの合計時間を計算
-            Mathf.Max(0f, totalDuration - stopDuration); // スピンの合計時間から止める時間を引いた値
+        StopRainbowFrame();
 
-        float timer = 0f; // タイマーを初期化
+        // 通常モードに切り替え
+        isBonusSpin = false;
 
-        while (timer < spinDuration) // スピンの合計時間が経過するまでループ
+        // フレームを通常色に戻す
+        frameImage.color = Color.white;
+
+        // ★通常数字だけを使用
+        numbers = new List<string>(normalNumbers);
+
+        // 通常数字から抽選
+        int randomIndex = Random.Range(0, numbers.Count);
+        targetResult = numbers[randomIndex];
+
+        Debug.Log("[通常モード] 当選数字：" + targetResult);
+
+        // 数字を表示
+        numberText.text = string.Join("\n", numbers);
+        numberText.ForceMeshUpdate();
+
+        // ★リール位置を初期位置へ
+        ResetReelPosition();
+
+        // 数字色を通常色に戻す
+        ResetNumberColors();
+
+        // ★通常スピン時間：1.1～1.3秒
+        totalDuration = Random.Range(1.1f, 1.3f);
+
+        StartCoroutine(Spin());
+    }
+
+
+    // ========================================
+    // ボーナススピン
+    // ========================================
+
+    public void StartBonusSpin()
+    {
+        if (isSpinning) return;
+
+        StopRainbowFrame();
+
+        // ボーナスモードに切り替え
+        isBonusSpin = true;
+
+        // フレームをいったん白に戻す
+        frameImage.color = Color.white;
+
+        // ★ボーナス数字は10～20だけ
+        numbers = new List<string>
         {
-            float move = speed * Time.deltaTime; // 移動量を計算
+            "20", "10", "19", "11", "18",
+            "12", "17", "13", "16", "14", "15"
+        };
 
-            currentOffset -= move; // 現在のオフセット位置を更新
+        // ボーナス数字から抽選
+        int randomIndex = Random.Range(0, numbers.Count);
+        targetResult = numbers[randomIndex];
 
-            Vector2 pos = numberRect.anchoredPosition; // RectTransformの位置を取得
-            pos.y = currentOffset; // RectTransformの位置を更新
-            numberRect.anchoredPosition = pos; // RectTransformの位置を設定
+        Debug.Log("[ボーナスモード] 当選数字：" + targetResult);
 
-            while (currentOffset <= -lineHeight) // 1行分以上移動した場合
+        // ボーナス数字と色を表示
+        RefreshBonusNumbers();
+
+        // ★リール位置を初期位置へ
+        ResetReelPosition();
+
+        // ★ボーナススピン時間：1.1～1.3秒
+        totalDuration = Random.Range(1.1f, 1.3f);
+
+        StartCoroutine(Spin());
+    }
+
+
+    // ========================================
+    // ボーナス数字の表示
+    // ========================================
+
+    private void RefreshBonusNumbers()
+    {
+        numberText.text = string.Join("\n", numbers);
+
+        numberText.ForceMeshUpdate();
+
+        ApplyRainbowGradient();
+    }
+
+
+    // ========================================
+    // ボーナス数字の色
+    // 10～15：赤
+    // 16～20：虹色
+    // ========================================
+
+    private void ApplyRainbowGradient()
+    {
+        if (!isBonusSpin) return;
+
+        TMP_TextInfo info = numberText.textInfo;
+
+        for (int i = 0; i < info.characterCount; i++)
+        {
+            TMP_CharacterInfo character = info.characterInfo[i];
+
+            if (!character.isVisible) continue;
+
+            int line = character.lineNumber;
+
+            if (line < 0 || line >= numbers.Count) continue;
+
+            int value = int.Parse(numbers[line]);
+
+            int materialIndex = character.materialReferenceIndex;
+            int vertexIndex = character.vertexIndex;
+
+            Color32[] colors =
+                info.meshInfo[materialIndex].colors32;
+
+            // 10～15は赤
+            if (value >= 10 && value <= 15)
             {
-                RotateNumbers(); // 数字を回転させる    
+                for (int j = 0; j < 4; j++)
+                {
+                    colors[vertexIndex + j] = Color.red;
+                }
 
-                currentOffset += lineHeight; // 現在のオフセット位置を更新
-
-                pos = numberRect.anchoredPosition; // RectTransformの位置を取得
-                pos.y = currentOffset; // RectTransformの位置を更新
-                numberRect.anchoredPosition = pos; // RectTransformの位置を設定
+                continue;
             }
 
-            timer += Time.deltaTime;  // タイマーを更新
-            yield return null; // 次のフレームまで待機
-        }
-
-        yield return StartCoroutine(StopAtNumber()); // スピンを止めるコルーチンを開始
-
-        isSpinning = false; // スピン中フラグを下ろす
-    }
-
-    private void RotateNumbers() // 数字を回転させるメソッド
-    {
-        string first = numbers[0]; // 先頭の数字を取得
-
-        numbers.RemoveAt(0); // 先頭の数字をリストから削除
-        numbers.Add(first); // 先頭の数字をリストの末尾に追加
-
-        numberText.text = string.Join("\n", numbers); // 数字のリストを改行で結合してテキストに設定
-        numberText.ForceMeshUpdate(); // メッシュを強制的に更新して、テキストの情報を取得
-    }
-
-    private IEnumerator StopAtNumber() //  スピンを止めるコルーチン  
-
-    {
-        numberText.ForceMeshUpdate(); // メッシュを強制的に更新して、テキストの情報を取得
-
-        TMP_TextInfo info = numberText.textInfo; // テキストの情報を取得
-
-        RectTransform viewport = // ビューポートのRectTransformを取得
-            numberRect.parent as RectTransform; //  ビューポートのRectTransformを取得
-
-        float viewportCenter = viewport.rect.center.y; // ビューポートの中心位置を取得
-
-        float closestDistance = float.MaxValue; // 最も近い距離を初期化
-        float correction = 0f; // 補正値を初期化
-        int selectedLine = 0; // 選択された行のインデックスを初期化  
-
-        for (int i = 0; i < info.lineCount; i++) // 各行の情報をループ
-        {
-            TMP_LineInfo line = info.lineInfo[i]; // 行の情報を取得
-
-            float lineCenter = //   行の中心位置を計算
-                (line.ascender + line.descender) / 2f; //   行の上端と下端の平均値を計算
-
-            float worldCenter = // 行の中心位置をワールド座標に変換
-                currentOffset + lineCenter; // 現在のオフセット位置を加算
-
-            float distance = //     ビューポートの中心位置と行の中心位置の距離を計算
-                Mathf.Abs(worldCenter - viewportCenter); // 絶対値を計算    
-
-            if (distance < closestDistance) // 最も近い距離を更新
+            // 16～20は虹色
+            if (value >= 16 && value <= 20)
             {
-                closestDistance = distance; // 最も近い距離を更新
-                correction = viewportCenter - worldCenter; // 補正値を更新
-                selectedLine = i; //    選択された行のインデックスを更新
+                TMP_LineInfo lineInfo = info.lineInfo[line];
 
-                int value = int.Parse(numbers[i]);
+                Vector3[] vertices =
+                    info.meshInfo[materialIndex].vertices;
 
-                if (value <= 3)
+                float minX = lineInfo.lineExtents.min.x;
+                float maxX = lineInfo.lineExtents.max.x;
+
+                for (int j = 0; j < 4; j++)
                 {
-                    frameImage.color = Color.white;
-                }
-                else if (value <= 6)
-                {
-                    frameImage.color = Color.green;
-                }
-                else
-                {
-                    frameImage.color = Color.blue;
+                    float x = vertices[vertexIndex + j].x;
+
+                    float t = Mathf.InverseLerp(minX, maxX, x);
+
+                    Color rainbow = Color.HSVToRGB(
+                        Mathf.Lerp(0f, 0.83f, t),
+                        1f,
+                        1f
+                    );
+
+                    colors[vertexIndex + j] = rainbow;
                 }
             }
         }
 
-        float fromY = currentOffset; // 現在のオフセット位置を保存
-        float targetY = currentOffset + correction; // 補正後のオフセット位置を計算
+        numberText.UpdateVertexData(
+            TMP_VertexDataUpdateFlags.Colors32
+        );
+    }
 
-        float elapsed = 0f; // 経過時間を初期化
 
-        while (elapsed < stopDuration) // スピンを止めるための時間が経過するまでループ    
+    // ========================================
+    // 通常数字の色に戻す
+    // ========================================
+
+    private void ResetNumberColors()
+    {
+        numberText.ForceMeshUpdate();
+
+        TMP_TextInfo info = numberText.textInfo;
+
+        Color32 baseColor = numberText.color;
+
+        for (int i = 0; i < info.characterCount; i++)
         {
-            elapsed += Time.deltaTime; // 経過時間を更新
+            TMP_CharacterInfo character = info.characterInfo[i];
 
-            float t = Mathf.Clamp01(elapsed / stopDuration); //     経過時間を0から1の範囲に正規化
-            float eased = Mathf.SmoothStep(0f, 1f, t); // イージング関数を使用して補正値を計算
+            if (!character.isVisible) continue;
 
-            currentOffset = Mathf.Lerp(fromY, targetY, eased); // 現在のオフセット位置を補正値に基づいて更新
+            int materialIndex = character.materialReferenceIndex;
+            int vertexIndex = character.vertexIndex;
 
-            numberRect.anchoredPosition = // RectTransformの位置を更新
-                new Vector2( 
-                    numberRect.anchoredPosition.x, // x座標はそのまま
-                    currentOffset // y座標は現在のオフセット位置に設定
-                );
+            Color32[] colors =
+                info.meshInfo[materialIndex].colors32;
 
-            yield return null; // 次のフレームまで待機
+            for (int j = 0; j < 4; j++)
+            {
+                colors[vertexIndex + j] = baseColor;
+            }
         }
 
-        currentOffset = targetY; // 現在のオフセット位置を補正後の位置に設定
+        numberText.UpdateVertexData(
+            TMP_VertexDataUpdateFlags.Colors32
+        );
+    }
 
-        numberRect.anchoredPosition = // RectTransformの位置を更新
-            new Vector2(
-                numberRect.anchoredPosition.x, //   x座標はそのまま
-                currentOffset //  y座標は現在のオフセット位置に設定
+
+    // ========================================
+    // フレーム虹色アニメーション
+    // ========================================
+
+    private IEnumerator RainbowFrame()
+    {
+        float hue = 0f;
+
+        while (true)
+        {
+            hue += Time.deltaTime * 0.5f;
+
+            if (hue > 1f)
+            {
+                hue -= 1f;
+            }
+
+            frameImage.color = Color.HSVToRGB(
+                hue,
+                1f,
+                1f
             );
 
-        if (selectedLine < numbers.Count) // 選択された行のインデックスが数字のリストの範囲内である場合  
-        {
-            Result = numbers[selectedLine]; // スピンの結果として選ばれた数字を設定
+            yield return null;
+        }
+    }
 
+
+    // ========================================
+    // 虹色フレーム停止
+    // ========================================
+
+    private void StopRainbowFrame()
+    {
+        if (rainbowCoroutine != null)
+        {
+            StopCoroutine(rainbowCoroutine);
+            rainbowCoroutine = null;
+        }
+    }
+
+
+    // ========================================
+    // 回転処理
+    // ========================================
+
+    private IEnumerator Spin()
+    {
+        isSpinning = true;
+
+        float spinDuration =
+            Mathf.Max(0f, totalDuration - stopDuration);
+
+        float timer = 0f;
+
+        while (timer < spinDuration)
+        {
+            float move = speed * Time.deltaTime;
+
+            currentOffset -= move;
+
+            Vector2 pos = numberRect.anchoredPosition;
+            pos.y = currentOffset;
+
+            numberRect.anchoredPosition = pos;
+
+            while (currentOffset <= -lineHeight)
+            {
+                RotateNumbers();
+
+                currentOffset += lineHeight;
+
+                pos = numberRect.anchoredPosition;
+                pos.y = currentOffset;
+
+                numberRect.anchoredPosition = pos;
+            }
+
+            timer += Time.deltaTime;
+
+            yield return null;
         }
 
-        Debug.Log("Result: " + Result); // スピンの結果をデバッグログに表示
+        yield return StartCoroutine(StopAtNumber());
 
-        // スロットで出た数字をパワーに加算する処理
-        int resultValue = int.Parse(Result); // スピンの結果を整数に変換
-        int currentPower = int.Parse(powerText.text); // 現在のパワーを整数に変換
+        // ★重要：
+        // ボーナス終了時に数字リストを変更しない。
+        // 次の通常スピン開始時に01～09へ切り替える。
 
-        currentPower += resultValue; // スピンの結果を現在のパワーに加算
+        isSpinning = false;
+    }
 
-        powerText.text = currentPower.ToString(); // パワーのテキストを更新
+
+    // ========================================
+    // 数字を1行ずつ回転
+    // ========================================
+
+    private void RotateNumbers()
+    {
+        string first = numbers[0];
+
+        numbers.RemoveAt(0);
+        numbers.Add(first);
+
+        if (isBonusSpin)
+        {
+            RefreshBonusNumbers();
+        }
+        else
+        {
+            numberText.text = string.Join("\n", numbers);
+
+            numberText.ForceMeshUpdate();
+
+            ResetNumberColors();
+        }
+    }
+
+
+    // ========================================
+    // 停止処理
+    // ========================================
+
+
+    private IEnumerator StopAtNumber()
+    {
+        // ★追加：当選数字を中央の行へ移動
+        int centerIndex = numbers.Count / 2;
+        int selectedLine = numbers.IndexOf(targetResult);
+
+        while (selectedLine != centerIndex)
+        {
+            // 数字を1行分回転
+            RotateNumbers();
+
+            // ★重要：リール位置も同時に補正
+            currentOffset += lineHeight;
+
+            numberRect.anchoredPosition =
+                new Vector2(
+                    numberRect.anchoredPosition.x,
+                    currentOffset
+                );
+
+            selectedLine = numbers.IndexOf(targetResult);
+        }
+
+        numberText.ForceMeshUpdate();
+
+        TMP_TextInfo info = numberText.textInfo;
+
+        RectTransform viewport =
+            numberRect.parent as RectTransform;
+
+        float viewportCenter = viewport.rect.center.y;
+
+        TMP_LineInfo line = info.lineInfo[selectedLine];
+
+        float lineCenter =
+            (line.ascender + line.descender) / 2f;
+
+        float worldCenter = currentOffset + lineCenter;
+
+        float correction = viewportCenter - worldCenter;
+
+        float fromY = currentOffset;
+        float targetY = currentOffset + correction;
+
+        float elapsed = 0f;
+
+        while (elapsed < stopDuration)
+        {
+            elapsed += Time.deltaTime;
+
+            float t = Mathf.Clamp01(elapsed / stopDuration);
+            float eased = Mathf.SmoothStep(0f, 1f, t);
+
+            currentOffset = Mathf.Lerp(fromY, targetY, eased);
+
+            numberRect.anchoredPosition =
+                new Vector2(
+                    numberRect.anchoredPosition.x,
+                    currentOffset
+                );
+
+            yield return null;
+        }
+
+        currentOffset = targetY;
+
+        numberRect.anchoredPosition =
+            new Vector2(
+                numberRect.anchoredPosition.x,
+                currentOffset
+            );
+
+        // ★追加：停止後にボーナス数字の色を再適用
+        if (isBonusSpin)
+        {
+            ApplyRainbowGradient();
+        }
+
+        // 当選結果
+        Result = targetResult;
+
+        Debug.Log("Result: " + Result);
+
+        int resultValue = int.Parse(Result);
+
+        // フレーム演出
+        if (isBonusSpin)
+        {
+            if (resultValue >= 10 && resultValue <= 15)
+            {
+                StopRainbowFrame();
+                frameImage.color = Color.red;
+            }
+            else if (resultValue >= 16 && resultValue <= 20)
+            {
+                StopRainbowFrame();
+                rainbowCoroutine = StartCoroutine(RainbowFrame());
+            }
+        }
+        else
+        {
+            StopRainbowFrame();
+
+            if (resultValue <= 3)
+                frameImage.color = Color.white;
+            else if (resultValue <= 6)
+                frameImage.color = Color.green;
+            else
+                frameImage.color = Color.blue;
+        }
+
+        // パワー加算
+        int currentPower = int.Parse(powerText.text);
+
+        currentPower += resultValue;
+
+        powerText.text = currentPower.ToString();
+    }
+
+
+    // ========================================
+    // 終了処理
+    // ========================================
+
+    private void OnDestroy()
+    {
+        StopRainbowFrame();
     }
 }

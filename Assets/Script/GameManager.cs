@@ -1,11 +1,26 @@
+
 using UnityEngine;
 
 public class GameManager : MonoBehaviour
 {
     [SerializeField] private Reel reel;
+    [SerializeField] private AnimeManager animeManager;
 
-    public void OnSlotButton() // スロットボタンが押されたときに呼び出されるメソッド
+    [Header("ボーナス設定")]
+    [SerializeField, Range(0f, 100f)]
+    private float bonusProbability = 10f;
+
+    public void OnSlotButton()
     {
-        reel.StartSpin(2f); // スピンを開始する
+        // ボーナス抽選
+        if (Random.Range(0f, 100f) < bonusProbability)
+        {
+            animeManager.PlayAnime();
+            reel.StartBonusSpin();
+        }
+        else
+        {
+            reel.StartSpin(2f);
+        }
     }
 }
