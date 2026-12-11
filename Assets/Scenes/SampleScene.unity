@@ -2616,6 +2616,8 @@ MonoBehaviour:
   speed: 2500
   totalDuration: 1.2
   stopDuration: 0.2
+  powerText: {fileID: 1726241094}
+  frameImage: {fileID: 468719735}
 --- !u!1 &2004664271
 GameObject:
   m_ObjectHideFlags: 0

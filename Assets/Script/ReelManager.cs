@@ -3,6 +3,7 @@ using System.Collections;
 using TMPro;
 using UnityEngine;
 using System.Collections.Generic;
+using UnityEngine.UI;
 
 public class Reel : MonoBehaviour
 {
@@ -13,6 +14,10 @@ public class Reel : MonoBehaviour
     [SerializeField] private float speed = 1200f; // スピンの速度
     [SerializeField] private float totalDuration = 1.2f; // スピンの合計時間
     [SerializeField] private float stopDuration = 0.2f; // スピンを止めるための時間
+
+    [SerializeField] private TMP_Text powerText;
+
+    [SerializeField] private Image frameImage;
 
     private TMP_Text numberText; // TextMeshProのテキストコンポーネント
     private List<string> numbers = new List<string>(); // 数字のリスト
@@ -144,6 +149,21 @@ public class Reel : MonoBehaviour
                 closestDistance = distance; // 最も近い距離を更新
                 correction = viewportCenter - worldCenter; // 補正値を更新
                 selectedLine = i; //    選択された行のインデックスを更新
+
+                int value = int.Parse(numbers[i]);
+
+                if (value <= 3)
+                {
+                    frameImage.color = Color.white;
+                }
+                else if (value <= 6)
+                {
+                    frameImage.color = Color.green;
+                }
+                else
+                {
+                    frameImage.color = Color.blue;
+                }
             }
         }
 
@@ -181,8 +201,17 @@ public class Reel : MonoBehaviour
         if (selectedLine < numbers.Count) // 選択された行のインデックスが数字のリストの範囲内である場合  
         {
             Result = numbers[selectedLine]; // スピンの結果として選ばれた数字を設定
+
         }
 
         Debug.Log("Result: " + Result); // スピンの結果をデバッグログに表示
+
+        // スロットで出た数字をパワーに加算する処理
+        int resultValue = int.Parse(Result); // スピンの結果を整数に変換
+        int currentPower = int.Parse(powerText.text); // 現在のパワーを整数に変換
+
+        currentPower += resultValue; // スピンの結果を現在のパワーに加算
+
+        powerText.text = currentPower.ToString(); // パワーのテキストを更新
     }
 }
