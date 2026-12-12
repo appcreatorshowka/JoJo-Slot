@@ -1,6 +1,6 @@
 using UnityEngine;
 
-public class AnimeManager : MonoBehaviour
+public class AnimeController : MonoBehaviour
 {
     public void PlayAnime()
     {

@@ -5,7 +5,7 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
-public class ReelManager : MonoBehaviour
+public class ReelController : MonoBehaviour
 {
     [Header("References")]
     [SerializeField] private RectTransform numberRect;
@@ -49,10 +49,10 @@ public class ReelManager : MonoBehaviour
     {
         numberText = numberRect.GetComponent<TMP_Text>();
 
-        // ★通常モードは必ず01～09
+        // ★通常モードは必ず00～10
         normalNumbers.Clear();
 
-        for (int i = 1; i <= 9; i++)
+        for (int i = 0; i <= 10; i++)
         {
             normalNumbers.Add(i.ToString("00"));
         }
@@ -159,11 +159,10 @@ public class ReelManager : MonoBehaviour
         // フレームをいったん白に戻す
         frameImage.color = Color.white;
 
-        // ★ボーナス数字は10～20だけ
+        // ★ボーナス数字は11～20だけ
         numbers = new List<string>
         {
-            "20", "10", "19", "11", "18",
-            "12", "17", "13", "16", "14", "15"
+            "20", "11", "19", "12", "18", "13", "17", "14", "16", "15"
         };
 
         // ボーナス数字から抽選
@@ -178,8 +177,8 @@ public class ReelManager : MonoBehaviour
         // ★リール位置を初期位置へ
         ResetReelPosition();
 
-        // ★ボーナススピン時間：1.1～1.3秒
-        totalDuration = Random.Range(1.1f, 1.3f);
+        // ★ボーナススピン時間：2.1～2.3秒
+        totalDuration = Random.Range(2.1f, 2.3f);
 
         StartCoroutine(Spin());
     }
@@ -201,7 +200,7 @@ public class ReelManager : MonoBehaviour
 
     // ========================================
     // ボーナス数字の色
-    // 10～15：赤
+    // 11～15：赤
     // 16～20：虹色
     // ========================================
 
@@ -229,8 +228,8 @@ public class ReelManager : MonoBehaviour
             Color32[] colors =
                 info.meshInfo[materialIndex].colors32;
 
-            // 10～15は赤
-            if (value >= 10 && value <= 15)
+            // 11～15は赤
+            if (value >= 11 && value <= 15)
             {
                 for (int j = 0; j < 4; j++)
                 {
@@ -397,7 +396,7 @@ public class ReelManager : MonoBehaviour
 
         // ★重要：
         // ボーナス終了時に数字リストを変更しない。
-        // 次の通常スピン開始時に01～09へ切り替える。
+        // 次の通常スピン開始時に01～10へ切り替える。
 
         isSpinning = false;
     }
@@ -522,7 +521,7 @@ public class ReelManager : MonoBehaviour
         // フレーム演出
         if (isBonusSpin)
         {
-            if (resultValue >= 10 && resultValue <= 15)
+            if (resultValue >= 11 && resultValue <= 15)
             {
                 StopRainbowFrame();
                 frameImage.color = Color.red;
