@@ -5,7 +5,7 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
-public class Reel : MonoBehaviour
+public class ReelManager : MonoBehaviour
 {
     [Header("References")]
     [SerializeField] private RectTransform numberRect;

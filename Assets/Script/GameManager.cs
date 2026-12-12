@@ -3,7 +3,7 @@ using UnityEngine;
 
 public class GameManager : MonoBehaviour
 {
-    [SerializeField] private Reel reel;
+    [SerializeField] private ReelManager reel;
     [SerializeField] private AnimeManager animeManager;
 
     [Header("ボーナス設定")]
