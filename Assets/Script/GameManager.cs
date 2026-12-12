@@ -1,9 +1,8 @@
-
 using UnityEngine;
 
 public class GameManager : MonoBehaviour
 {
-    [SerializeField] private ReelController reel;
+    [SerializeField] private ReelManager reelManager;
     [SerializeField] private AnimeController animeController;
 
     [Header("ボーナス設定")]
@@ -12,15 +11,17 @@ public class GameManager : MonoBehaviour
 
     public void OnSlotButton()
     {
-        // ボーナス抽選
         if (Random.Range(0f, 100f) < bonusProbability)
         {
             animeController.PlayAnime();
-            reel.StartBonusSpin();
+            reelManager.StartBonusAllReels();
         }
         else
         {
-            reel.StartSpin(2f);
+            reelManager.StartAllReels(2f);
         }
+
+        reelManager.UpdateTeamPower();
     }
+
 }

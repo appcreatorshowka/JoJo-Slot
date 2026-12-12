@@ -878,6 +878,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 303999806}
+  - component: {fileID: 303999807}
   m_Layer: 0
   m_Name: ReelManager
   m_TagString: Untagged
@@ -908,6 +909,28 @@ Transform:
   - {fileID: 1452491741}
   m_Father: {fileID: 1736606545}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &303999807
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 303999805}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 63eff39ecbd018840be4855b019b2d15, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ReelManager
+  reels:
+  - {fileID: 1981188804}
+  - {fileID: 1907209684}
+  - {fileID: 1295942365}
+  - {fileID: 561280090}
+  - {fileID: 1840596883}
+  - {fileID: 727902657}
+  - {fileID: 1690373355}
+  - {fileID: 1452491742}
+  teamPowerText: {fileID: 1466348479}
 --- !u!1 &308578451
 GameObject:
   m_ObjectHideFlags: 0
@@ -6578,7 +6601,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 18fa818f4e297a743b8c026f1a605dca, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::GameManager
-  reel: {fileID: 1981188804}
+  reelManager: {fileID: 303999807}
   animeController: {fileID: 479502825}
   bonusProbability: 25
 --- !u!4 &1736606545

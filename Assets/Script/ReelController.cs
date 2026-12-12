@@ -550,6 +550,7 @@ public class ReelController : MonoBehaviour
         currentPower += resultValue;
 
         powerText.text = currentPower.ToString();
+
     }
 
 
@@ -561,4 +562,18 @@ public class ReelController : MonoBehaviour
     {
         StopRainbowFrame();
     }
+
+    public bool IsSpinning
+    {
+        get { return isSpinning; }
+    }
+
+    public int Power
+    {
+        get
+        {
+            return int.Parse(powerText.text);
+        }
+    }
+
 }
