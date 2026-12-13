@@ -1,16 +1,12 @@
+
 using UnityEngine;
 using TMPro;
 using UnityEngine.UI;
 
 public class GameManager : MonoBehaviour
 {
-    [SerializeField] private ReelManager reelManager;
     [SerializeField] private AnimeController animeController;
     [SerializeField] private TMP_Text dayText;
-
-    [Header("ボーナス設定")]
-    [SerializeField, Range(0f, 100f)]
-    private float bonusProbability = 10f;
 
     [Header("背景設定")]
     [SerializeField] private Image backgroundImage;
@@ -22,6 +18,7 @@ public class GameManager : MonoBehaviour
 
     public void OnSlotButton()
     {
+        // 2回目以降はDayを進める
         if (buttonCount > 0)
         {
             day++;
@@ -39,16 +36,7 @@ public class GameManager : MonoBehaviour
 
         buttonCount++;
 
-        if (Random.Range(0f, 100f) < bonusProbability)
-        {
-            animeController.PlayAnime();
-            reelManager.StartBonusAllReels(Random.Range(2.1f, 2.3f));
-        }
-        else
-        {
-            reelManager.StartAllReels(Random.Range(1.1f, 1.3f));
-        }
-
-        reelManager.UpdateTeamPower();
+        // 演出・抽選・リール回転はAnimeControllerに任せる
+        animeController.PlayAnime();
     }
 }

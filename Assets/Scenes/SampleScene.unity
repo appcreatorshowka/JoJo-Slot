@@ -1477,6 +1477,13 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e2c588962d20b5f46b437966bb9742ea, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::AnimeManager
+  dayText: {fileID: 2004664273}
+  giornoImage: {fileID: 652501400}
+  giorno1Image: {fileID: 963960715}
+  secondStageDelay: 0.7
+  giornoProbability: 100
+  giorno1Probability: 100
+  reelManager: {fileID: 303999807}
 --- !u!1 &519420028
 GameObject:
   m_ObjectHideFlags: 0

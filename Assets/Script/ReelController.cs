@@ -38,6 +38,8 @@ public class ReelController : MonoBehaviour
     // ★リールの初期位置
     private float initialY;
 
+    private int? forcedResult = null;
+
     public string Result { get; private set; }
 
 
@@ -165,11 +167,17 @@ public class ReelController : MonoBehaviour
             "20", "11", "19", "12", "18", "13", "17", "14", "16", "15"
         };
 
-        // ボーナス数字から抽選
-        int randomIndex = Random.Range(0, numbers.Count);
-        targetResult = numbers[randomIndex];
-
-        Debug.Log("[ボーナスモード] 当選数字：" + targetResult);
+        // ボーナス数字を抽選（強制指定があれば優先）
+        if (forcedResult.HasValue)
+        {
+            targetResult = forcedResult.Value.ToString("00");
+            forcedResult = null;
+        }
+        else
+        {
+            int randomIndex = Random.Range(0, numbers.Count);
+            targetResult = numbers[randomIndex];
+        }
 
         // ボーナス数字と色を表示
         RefreshBonusNumbers();
@@ -551,6 +559,11 @@ public class ReelController : MonoBehaviour
 
         powerText.text = currentPower.ToString();
 
+    }
+
+    public void SetForcedResult(int result)
+    {
+        forcedResult = result;
     }
 
 
