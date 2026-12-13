@@ -1,111 +1,191 @@
 
+using System.Collections;
 using TMPro;
 using UnityEngine;
 
 public class ReelManager : MonoBehaviour
 {
+    [Header("Reel Settings")]
     [SerializeField] private ReelController[] reels;
+
+    [Header("Power Settings")]
     [SerializeField] private TMP_Text teamPowerText;
 
-    private void Awake()
+    [Header("Bonus Reel Timing")]
+    [SerializeField] private float bonusExtraSpinMin = 2.2f;
+    [SerializeField] private float bonusExtraSpinMax = 2.4f;
+
+    private bool isMonitoring;
+    private Coroutine bonusStopCoroutine;
+
+    private int bonusReelIndex = -1;
+
+    // Dayに対応するボーナス対象リールを設定
+    public void SetBonusReelByDay(int day)
     {
-        enabled = false;
+        switch (day)
+        {
+            case 1:
+                bonusReelIndex = 0; // Giorno
+                break;
+
+            case 2:
+                bonusReelIndex = 1; // ブチャラティ
+                break;
+
+            case 3:
+                bonusReelIndex = 2; // アバッキオ
+                break;
+
+            default:
+                bonusReelIndex = -1;
+                break;
+        }
+
+        Debug.Log("Day：" + day +
+                  " / ボーナス対象リール：" + bonusReelIndex);
     }
 
-    // 全リールを通常回転
+    // 全リール通常連続回転
+    public void StartAllReelsContinuous()
+    {
+        if (reels == null || reels.Length == 0)
+            return;
+
+        foreach (ReelController reel in reels)
+        {
+            if (reel != null)
+                reel.StartContinuousSpin();
+        }
+
+        StartMonitoring();
+    }
+
+    // 指定された対象リールをボーナスモードへ変更
+    public void BeginCharacterBonus()
+    {
+        if (bonusReelIndex < 0 || bonusReelIndex >= reels.Length)
+        {
+            Debug.LogError("ボーナス対象リールが不正です");
+            return;
+        }
+
+        if (reels[bonusReelIndex] == null)
+            return;
+
+        reels[bonusReelIndex].BeginBonusContinuousSpin();
+
+        Debug.Log("ボーナス回転開始：リール " + bonusReelIndex);
+    }
+
+    // 全リール通常回転
     public void StartAllReels(float duration)
     {
-        foreach (ReelController reel in reels)
-        {
-            reel.StartSpin(duration);
-        }
-
-        enabled = true;
-    }
-
-    // 全リールをボーナス回転
-    public void StartBonusAllReels(float duration)
-    {
-        foreach (ReelController reel in reels)
-        {
-            reel.StartBonusSpin(duration);
-        }
-
-        enabled = true;
-    }
-
-    // 全リールを回し、指定したリールだけボーナス回転
-    public void StartAllReelsWithCharacterBonus(
-        int reelIndex,
-        float normalDuration,
-        float bonusDuration,
-        bool force20)
-    {
-        if (reelIndex < 0 || reelIndex >= reels.Length)
+        if (reels == null || reels.Length == 0)
             return;
+
+        foreach (ReelController reel in reels)
+        {
+            if (reel != null)
+                reel.StartSpin(duration);
+        }
+
+        StartMonitoring();
+    }
+
+    // 全リール停止
+    public void StopAllReelsContinuous(bool bonusHit, bool force20)
+    {
+        if (reels == null || reels.Length == 0)
+            return;
+
+        if (bonusStopCoroutine != null)
+        {
+            StopCoroutine(bonusStopCoroutine);
+            bonusStopCoroutine = null;
+        }
 
         for (int i = 0; i < reels.Length; i++)
         {
-            if (i == reelIndex)
-            {
-                // Giorno（1）が当選した場合は20を指定
-                if (force20)
-                {
-                    reels[i].SetForcedResult(20);
-                }
+            if (reels[i] == null)
+                continue;
 
-                reels[i].StartBonusSpin(bonusDuration);
-            }
-            else
-            {
-                // その他のリールは通常回転
-                reels[i].StartSpin(normalDuration);
-            }
+            if (bonusHit && i == bonusReelIndex)
+                continue;
+
+            reels[i].RequestStopContinuousSpin(false, false);
         }
 
+        if (bonusHit &&
+            bonusReelIndex >= 0 &&
+            bonusReelIndex < reels.Length &&
+            reels[bonusReelIndex] != null)
+        {
+            bonusStopCoroutine = StartCoroutine(
+                StopBonusReel(bonusReelIndex, force20)
+            );
+        }
+
+        StartMonitoring();
+    }
+
+    // ボーナスリール追加回転後に停止
+    private IEnumerator StopBonusReel(int reelIndex, bool force20)
+    {
+        float extraSpinTime = Random.Range(
+            bonusExtraSpinMin,
+            bonusExtraSpinMax
+        );
+
+        yield return new WaitForSeconds(extraSpinTime);
+
+        if (reels[reelIndex] != null)
+        {
+            reels[reelIndex].RequestStopContinuousSpin(
+                true,
+                force20
+            );
+        }
+
+        bonusStopCoroutine = null;
+    }
+
+    // リール監視開始
+    private void StartMonitoring()
+    {
+        isMonitoring = true;
         enabled = true;
     }
 
     private void Update()
     {
+        if (!isMonitoring)
+            return;
+
         foreach (ReelController reel in reels)
         {
-            if (reel.IsSpinning)
-            {
+            if (reel != null && reel.IsSpinning)
                 return;
-            }
         }
 
         UpdateTeamPower();
+
+        isMonitoring = false;
         enabled = false;
     }
 
-    // 指定したリールだけボーナス回転
-    public void StartCharacterBonus(int reelIndex, float duration, bool force20)
-    {
-        if (reelIndex < 0 || reelIndex >= reels.Length)
-            return;
-
-        if (force20)
-        {
-            reels[reelIndex].SetForcedResult(20);
-        }
-
-        reels[reelIndex].StartBonusSpin(duration);
-
-        enabled = true;
-    }
-
-    // チーム合計パワーを更新
+    // チーム合計パワー更新
     public void UpdateTeamPower()
     {
         int total = 0;
 
         foreach (ReelController reel in reels)
         {
-            total += reel.Power;
+            if (reel != null)
+                total += reel.Power;
         }
 
-        teamPowerText.text = total.ToString("000");
+        if (teamPowerText != null)
+            teamPowerText.text = total.ToString("000");
     }
 }

@@ -13,14 +13,21 @@ public class AnimeController : MonoBehaviour
     [SerializeField] private Image giornoImage;
     [SerializeField] private Image giorno1Image;
 
-    [Header("演出設定")]
-    [SerializeField] private float secondStageDelay = 0.7f;
-
+    [Header("抽選確率")]
     [SerializeField, Range(0f, 100f)]
     private float giornoProbability = 50f;
 
     [SerializeField, Range(0f, 100f)]
     private float giorno1Probability = 50f;
+
+    [Header("演出時間")]
+    [SerializeField] private float giornoStartDelay = 1.0f;
+    [SerializeField] private float giornoDisplayTime = 2.0f;
+    [SerializeField] private float giorno1DisplayTime = 2.0f;
+
+    [Header("通常回転時間")]
+    [SerializeField] private float normalSpinMin = 1.2f;
+    [SerializeField] private float normalSpinMax = 1.4f;
 
     [Header("リール設定")]
     [SerializeField] private ReelManager reelManager;
@@ -32,84 +39,123 @@ public class AnimeController : MonoBehaviour
         ClearAnime();
     }
 
-    // GameManagerから呼び出す
     public void PlayAnime()
     {
         if (isPlaying)
             return;
 
-        StartCoroutine(GiornoSequence());
+        StartCoroutine(CharacterSequence());
     }
 
-    private IEnumerator GiornoSequence()
+    private IEnumerator CharacterSequence()
     {
         isPlaying = true;
-
-        // 前回の演出画像を消す
         ClearAnime();
 
-        Debug.Log("AnimeController開始");
-        Debug.Log("現在のDay：" + dayText.text);
-
-        // Day 01以外は通常回転
-        if (dayText.text.Trim() != "01")
+        if (dayText == null ||
+            !int.TryParse(dayText.text.Trim(), out int day))
         {
-            reelManager.StartAllReels(Random.Range(1.1f, 1.3f));
+            Debug.LogError("Dayの値を読み取れません");
             isPlaying = false;
             yield break;
         }
 
-        // 第1段階：Giorno抽選
+        Debug.Log("AnimeController開始 Day：" + day);
+
+        // Dayに対応するボーナス対象リールを設定
+        reelManager.SetBonusReelByDay(day);
+
+        // Day 1：Giorno
+        if (day == 1)
+        {
+            yield return StartCoroutine(GiornoSequence());
+        }
+        // Day 2：ブチャラティ
+        else if (day == 2)
+        {
+            Debug.Log("Day 2：ブチャラティ");
+
+            reelManager.StartAllReels(
+                Random.Range(normalSpinMin, normalSpinMax)
+            );
+        }
+        // Day 3：アバッキオ
+        else if (day == 3)
+        {
+            Debug.Log("Day 3：アバッキオ");
+
+            reelManager.StartAllReels(
+                Random.Range(normalSpinMin, normalSpinMax)
+            );
+        }
+        else
+        {
+            reelManager.StartAllReels(
+                Random.Range(normalSpinMin, normalSpinMax)
+            );
+        }
+
+        isPlaying = false;
+    }
+
+    private IEnumerator GiornoSequence()
+    {
         bool giornoHit =
             Random.Range(0f, 100f) < giornoProbability;
 
         if (!giornoHit)
         {
-            Debug.Log("Giorno抽選：ハズレ");
+            Debug.Log("Giorno：ハズレ");
 
-            reelManager.StartAllReels(Random.Range(1.1f, 1.3f));
+            reelManager.StartAllReels(
+                Random.Range(normalSpinMin, normalSpinMax)
+            );
 
-            isPlaying = false;
             yield break;
         }
 
-        Debug.Log("Giorno当選");
+        Debug.Log("Giorno：当選");
 
-        // Giorno画像を表示
+        // 全リールを通常状態で連続回転
+        reelManager.StartAllReelsContinuous();
+
+        yield return new WaitForSeconds(giornoStartDelay);
+
+        // Giorno画像表示
         ShowImage(giornoImage);
 
-        // 第2段階まで待機
-        yield return new WaitForSeconds(secondStageDelay);
+        // Giorno画像表示と同時にボーナス回転開始
+        reelManager.BeginCharacterBonus();
 
-        // 第2段階：Giorno（1）抽選
+        yield return new WaitForSeconds(giornoDisplayTime);
+
+        // Giorno(1)抽選
         bool giorno1Hit =
             Random.Range(0f, 100f) < giorno1Probability;
 
         if (giorno1Hit)
         {
-            Debug.Log("Giorno（1）当選");
+            Debug.Log("Giorno(1)：当選");
 
-            // GiornoからGiorno（1）へ差し替え
-            giornoImage.gameObject.SetActive(false);
+            ClearAnime();
             ShowImage(giorno1Image);
+
+            yield return new WaitForSeconds(giorno1DisplayTime);
         }
         else
         {
-            Debug.Log("Giorno（1）ハズレ");
+            Debug.Log("Giorno(1)：ハズレ");
         }
 
-        // 全リール回転、Giornoだけボーナス回転
-        reelManager.StartAllReelsWithCharacterBonus(
-            0,
-            Random.Range(1.1f, 1.3f),
-            Random.Range(2.1f, 2.3f),
+        ClearAnime();
+
+        // 全リール停止
+        reelManager.StopAllReelsContinuous(
+            true,
             giorno1Hit
         );
-
-        isPlaying = false;
     }
 
-    // 画像を確実に表示
     private void ShowImage(Image target)
     {
         if (target == null)
@@ -121,14 +167,11 @@ public class AnimeController : MonoBehaviour
         target.gameObject.SetActive(true);
         target.enabled = true;
         target.color = Color.white;
-
-        // 同じ親の中で最前面にする
         target.transform.SetAsLastSibling();
 
         Debug.Log(target.name + " を表示しました");
     }
 
-    // 演出画像を消す
     public void ClearAnime()
     {
         if (giornoImage != null)
@@ -138,4 +181,3 @@ public class AnimeController : MonoBehaviour
             giorno1Image.gameObject.SetActive(false);
     }
 }
-

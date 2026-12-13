@@ -14,10 +14,9 @@ public class ReelController : MonoBehaviour
 
     [Header("Spin Settings")]
     [SerializeField] private float speed = 1200f;
-    [SerializeField] private float stopDuration = 0.2f;
+    [SerializeField] private float stopDuration = 1.2f;
 
     private float totalDuration;
-
     private TMP_Text numberText;
 
     private List<string> numbers = new List<string>();
@@ -25,33 +24,27 @@ public class ReelController : MonoBehaviour
 
     private float lineHeight;
     private float currentOffset;
+    private float initialY;
 
-    // ★状態管理
     private bool isSpinning;
     private bool isBonusSpin;
+    private bool isContinuousSpin;
+    private bool stopRequested;
+
+    private bool requestedBonus;
+    private bool requestedForce20;
 
     private Coroutine rainbowCoroutine;
 
-    // ★当選数字
     private string targetResult;
-
-    // ★リールの初期位置
-    private float initialY;
-
     private int? forcedResult = null;
 
     public string Result { get; private set; }
-
-
-    // ========================================
-    // 初期設定
-    // ========================================
 
     private void Start()
     {
         numberText = numberRect.GetComponent<TMP_Text>();
 
-        // ★通常モードは必ず00～10
         normalNumbers.Clear();
 
         for (int i = 0; i <= 10; i++)
@@ -61,7 +54,6 @@ public class ReelController : MonoBehaviour
 
         numbers = new List<string>(normalNumbers);
 
-        // 通常数字を表示
         numberText.text = string.Join("\n", numbers);
         numberText.ForceMeshUpdate();
 
@@ -80,17 +72,11 @@ public class ReelController : MonoBehaviour
             info.lineInfo[1].baseline
         );
 
-        // ★初期位置を保存
         initialY = numberRect.anchoredPosition.y;
         currentOffset = initialY;
 
         Debug.Log("Line Height: " + lineHeight);
     }
-
-
-    // ========================================
-    // リール位置リセット
-    // ========================================
 
     private void ResetReelPosition()
     {
@@ -102,72 +88,51 @@ public class ReelController : MonoBehaviour
         numberRect.anchoredPosition = pos;
     }
 
-
-    // ========================================
     // 通常スピン
-    // ========================================
-
     public void StartSpin(float duration)
     {
         if (isSpinning) return;
 
         StopRainbowFrame();
 
-        // 通常モードに切り替え
         isBonusSpin = false;
+        isContinuousSpin = false;
 
-        // フレームを通常色に戻す
         frameImage.color = Color.white;
 
-        // ★通常数字だけを使用
         numbers = new List<string>(normalNumbers);
 
-        // 通常数字から抽選
         int randomIndex = Random.Range(0, numbers.Count);
         targetResult = numbers[randomIndex];
 
         Debug.Log("[通常モード] 当選数字：" + targetResult);
 
-        // 数字を表示
         numberText.text = string.Join("\n", numbers);
         numberText.ForceMeshUpdate();
 
-        // ★リール位置を初期位置へ
         ResetReelPosition();
-
-        // 数字色を通常色に戻す
         ResetNumberColors();
 
-        // ★通常スピン時間：1.1～1.3秒
-        totalDuration = Random.Range(1.1f, 1.3f);
+        totalDuration = duration;
 
         StartCoroutine(Spin());
     }
 
-
-    // ========================================
     // ボーナススピン
-    // ========================================
-
     public void StartBonusSpin(float duration)
     {
         if (isSpinning) return;
 
         StopRainbowFrame();
 
-        // ボーナスモードに切り替え
         isBonusSpin = true;
+        isContinuousSpin = false;
 
-        // フレームをいったん白に戻す
         frameImage.color = Color.white;
+        StartRainbowFrame();
 
-        // ★ボーナス数字は11～20だけ
-        numbers = new List<string>
-        {
-            "20", "11", "19", "12", "18", "13", "17", "14", "16", "15"
-        };
+        SetupBonusNumbers();
 
-        // ボーナス数字を抽選（強制指定があれば優先）
         if (forcedResult.HasValue)
         {
             targetResult = forcedResult.Value.ToString("00");
@@ -179,23 +144,206 @@ public class ReelController : MonoBehaviour
             targetResult = numbers[randomIndex];
         }
 
-        // ボーナス数字と色を表示
-        RefreshBonusNumbers();
-
-        // ★リール位置を初期位置へ
         ResetReelPosition();
 
-        // ★ボーナススピン時間：2.1～2.3秒
-        totalDuration = Random.Range(2.1f, 2.3f);
+        totalDuration = duration;
 
         StartCoroutine(Spin());
     }
 
+    // ボーナス数字設定
+    private void SetupBonusNumbers()
+    {
+        numbers = new List<string>
+        {
+            "20", "11", "19", "12", "18",
+            "13", "17", "14", "16", "15"
+        };
 
-    // ========================================
+        RefreshBonusNumbers();
+    }
+
+    // 連続回転開始
+    public void StartContinuousSpin()
+    {
+        if (isSpinning) return;
+
+        StopRainbowFrame();
+
+        isBonusSpin = false;
+        isContinuousSpin = true;
+        stopRequested = false;
+
+        requestedBonus = false;
+        requestedForce20 = false;
+
+        forcedResult = null;
+
+        frameImage.color = Color.white;
+
+        numbers = new List<string>(normalNumbers);
+
+        numberText.text = string.Join("\n", numbers);
+        numberText.ForceMeshUpdate();
+
+        ResetReelPosition();
+        ResetNumberColors();
+
+        StartCoroutine(SpinContinuously());
+    }
+
+    // 連続回転中にボーナスモードへ切り替え
+    public void BeginBonusContinuousSpin()
+    {
+        if (!isSpinning || !isContinuousSpin)
+            return;
+
+        if (isBonusSpin)
+            return;
+
+        isBonusSpin = true;
+
+        SetupBonusNumbers();
+
+        StartRainbowFrame();
+
+        Debug.Log("[ボーナスモード] 数字とフレームを切り替えました");
+    }
+
+    // 連続回転停止指示
+    public void RequestStopContinuousSpin(
+        bool bonus,
+        bool force20)
+    {
+        if (!isSpinning || !isContinuousSpin)
+            return;
+
+        requestedBonus = bonus;
+        requestedForce20 = force20;
+
+        stopRequested = true;
+    }
+
+    // 連続回転処理
+    private IEnumerator SpinContinuously()
+    {
+        isSpinning = true;
+
+        while (!stopRequested)
+        {
+            MoveReel();
+            yield return null;
+        }
+
+        if (requestedBonus)
+        {
+            isBonusSpin = true;
+            StartRainbowFrame();
+
+            SetupBonusNumbers();
+
+            if (requestedForce20)
+            {
+                targetResult = "20";
+            }
+            else
+            {
+                int randomIndex = Random.Range(0, numbers.Count);
+                targetResult = numbers[randomIndex];
+            }
+        }
+        else
+        {
+            isBonusSpin = false;
+
+            numbers = new List<string>(normalNumbers);
+
+            numberText.text = string.Join("\n", numbers);
+            numberText.ForceMeshUpdate();
+
+            ResetNumberColors();
+
+            int randomIndex = Random.Range(0, numbers.Count);
+            targetResult = numbers[randomIndex];
+        }
+
+        yield return StartCoroutine(StopAtNumber());
+
+        isContinuousSpin = false;
+        isSpinning = false;
+    }
+
+    // 通常の時間指定スピン
+    private IEnumerator Spin()
+    {
+        isSpinning = true;
+
+        float spinDuration =
+            Mathf.Max(0f, totalDuration - stopDuration);
+
+        float timer = 0f;
+
+        while (timer < spinDuration)
+        {
+            MoveReel();
+
+            timer += Time.deltaTime;
+
+            yield return null;
+        }
+
+        yield return StartCoroutine(StopAtNumber());
+
+        isSpinning = false;
+    }
+
+    // リール移動
+    private void MoveReel()
+    {
+        float move = speed * Time.deltaTime;
+
+        currentOffset -= move;
+
+        Vector2 pos = numberRect.anchoredPosition;
+        pos.y = currentOffset;
+
+        numberRect.anchoredPosition = pos;
+
+        while (currentOffset <= -lineHeight)
+        {
+            RotateNumbers();
+
+            currentOffset += lineHeight;
+
+            pos = numberRect.anchoredPosition;
+            pos.y = currentOffset;
+
+            numberRect.anchoredPosition = pos;
+        }
+    }
+
+    // 数字を1行ずつ回転
+    private void RotateNumbers()
+    {
+        string first = numbers[0];
+
+        numbers.RemoveAt(0);
+        numbers.Add(first);
+
+        if (isBonusSpin)
+        {
+            RefreshBonusNumbers();
+        }
+        else
+        {
+            numberText.text = string.Join("\n", numbers);
+            numberText.ForceMeshUpdate();
+
+            ResetNumberColors();
+        }
+    }
+
     // ボーナス数字の表示
-    // ========================================
-
     private void RefreshBonusNumbers()
     {
         numberText.text = string.Join("\n", numbers);
@@ -205,13 +353,9 @@ public class ReelController : MonoBehaviour
         ApplyRainbowGradient();
     }
 
-
-    // ========================================
     // ボーナス数字の色
     // 11～15：赤
     // 16～20：虹色
-    // ========================================
-
     private void ApplyRainbowGradient()
     {
         if (!isBonusSpin) return;
@@ -236,7 +380,6 @@ public class ReelController : MonoBehaviour
             Color32[] colors =
                 info.meshInfo[materialIndex].colors32;
 
-            // 11～15は赤
             if (value >= 11 && value <= 15)
             {
                 for (int j = 0; j < 4; j++)
@@ -247,7 +390,6 @@ public class ReelController : MonoBehaviour
                 continue;
             }
 
-            // 16～20は虹色
             if (value >= 16 && value <= 20)
             {
                 TMP_LineInfo lineInfo = info.lineInfo[line];
@@ -280,11 +422,7 @@ public class ReelController : MonoBehaviour
         );
     }
 
-
-    // ========================================
     // 通常数字の色に戻す
-    // ========================================
-
     private void ResetNumberColors()
     {
         numberText.ForceMeshUpdate();
@@ -316,11 +454,7 @@ public class ReelController : MonoBehaviour
         );
     }
 
-
-    // ========================================
     // フレーム虹色アニメーション
-    // ========================================
-
     private IEnumerator RainbowFrame()
     {
         float hue = 0f;
@@ -330,9 +464,7 @@ public class ReelController : MonoBehaviour
             hue += Time.deltaTime * 0.5f;
 
             if (hue > 1f)
-            {
                 hue -= 1f;
-            }
 
             frameImage.color = Color.HSVToRGB(
                 hue,
@@ -344,10 +476,11 @@ public class ReelController : MonoBehaviour
         }
     }
 
-
-    // ========================================
-    // 虹色フレーム停止
-    // ========================================
+    private void StartRainbowFrame()
+    {
+        if (rainbowCoroutine == null)
+            rainbowCoroutine = StartCoroutine(RainbowFrame());
+    }
 
     private void StopRainbowFrame()
     {
@@ -358,101 +491,16 @@ public class ReelController : MonoBehaviour
         }
     }
 
-
-    // ========================================
-    // 回転処理
-    // ========================================
-
-    private IEnumerator Spin()
-    {
-        isSpinning = true;
-
-        float spinDuration =
-            Mathf.Max(0f, totalDuration - stopDuration);
-
-        float timer = 0f;
-
-        while (timer < spinDuration)
-        {
-            float move = speed * Time.deltaTime;
-
-            currentOffset -= move;
-
-            Vector2 pos = numberRect.anchoredPosition;
-            pos.y = currentOffset;
-
-            numberRect.anchoredPosition = pos;
-
-            while (currentOffset <= -lineHeight)
-            {
-                RotateNumbers();
-
-                currentOffset += lineHeight;
-
-                pos = numberRect.anchoredPosition;
-                pos.y = currentOffset;
-
-                numberRect.anchoredPosition = pos;
-            }
-
-            timer += Time.deltaTime;
-
-            yield return null;
-        }
-
-        yield return StartCoroutine(StopAtNumber());
-
-        // ★重要：
-        // ボーナス終了時に数字リストを変更しない。
-        // 次の通常スピン開始時に01～10へ切り替える。
-
-        isSpinning = false;
-    }
-
-
-    // ========================================
-    // 数字を1行ずつ回転
-    // ========================================
-
-    private void RotateNumbers()
-    {
-        string first = numbers[0];
-
-        numbers.RemoveAt(0);
-        numbers.Add(first);
-
-        if (isBonusSpin)
-        {
-            RefreshBonusNumbers();
-        }
-        else
-        {
-            numberText.text = string.Join("\n", numbers);
-
-            numberText.ForceMeshUpdate();
-
-            ResetNumberColors();
-        }
-    }
-
-
-    // ========================================
     // 停止処理
-    // ========================================
-
-
     private IEnumerator StopAtNumber()
     {
-        // ★追加：当選数字を中央の行へ移動
         int centerIndex = numbers.Count / 2;
         int selectedLine = numbers.IndexOf(targetResult);
 
         while (selectedLine != centerIndex)
         {
-            // 数字を1行分回転
             RotateNumbers();
 
-            // ★重要：リール位置も同時に補正
             currentOffset += lineHeight;
 
             numberRect.anchoredPosition =
@@ -513,20 +561,17 @@ public class ReelController : MonoBehaviour
                 currentOffset
             );
 
-        // ★追加：停止後にボーナス数字の色を再適用
         if (isBonusSpin)
         {
             ApplyRainbowGradient();
         }
 
-        // 当選結果
         Result = targetResult;
 
         Debug.Log("Result: " + Result);
 
         int resultValue = int.Parse(Result);
 
-        // フレーム演出
         if (isBonusSpin)
         {
             if (resultValue >= 11 && resultValue <= 15)
@@ -536,8 +581,7 @@ public class ReelController : MonoBehaviour
             }
             else if (resultValue >= 16 && resultValue <= 20)
             {
-                StopRainbowFrame();
-                rainbowCoroutine = StartCoroutine(RainbowFrame());
+                StartRainbowFrame();
             }
         }
         else
@@ -552,24 +596,18 @@ public class ReelController : MonoBehaviour
                 frameImage.color = Color.blue;
         }
 
-        // パワー加算
         int currentPower = int.Parse(powerText.text);
 
         currentPower += resultValue;
 
         powerText.text = currentPower.ToString();
-
     }
 
+    // 強制結果指定
     public void SetForcedResult(int result)
     {
         forcedResult = result;
     }
-
-
-    // ========================================
-    // 終了処理
-    // ========================================
 
     private void OnDestroy()
     {
@@ -583,10 +621,6 @@ public class ReelController : MonoBehaviour
 
     public int Power
     {
-        get
-        {
-            return int.Parse(powerText.text);
-        }
+        get { return int.Parse(powerText.text); }
     }
-
 }
