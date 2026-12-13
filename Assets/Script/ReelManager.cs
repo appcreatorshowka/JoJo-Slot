@@ -21,11 +21,11 @@ public class ReelManager : MonoBehaviour
         enabled = true;
     }
 
-    public void StartBonusAllReels()
+    public void StartBonusAllReels(float duration)
     {
         foreach (ReelController reel in reels)
         {
-            reel.StartBonusSpin();
+            reel.StartBonusSpin(duration);
         }
 
         enabled = true;

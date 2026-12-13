@@ -147,7 +147,7 @@ public class ReelController : MonoBehaviour
     // ボーナススピン
     // ========================================
 
-    public void StartBonusSpin()
+    public void StartBonusSpin(float duration)
     {
         if (isSpinning) return;
 
