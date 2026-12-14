@@ -8,6 +8,9 @@ public class ReelManager : MonoBehaviour
     [Header("Reel Settings")]
     [SerializeField] private ReelController[] reels;
 
+    [Header("Game Manager")]
+    [SerializeField] private GameManager gameManager;
+
     [Header("Power Settings")]
     [SerializeField] private TMP_Text teamPowerText;
 
@@ -15,7 +18,7 @@ public class ReelManager : MonoBehaviour
     [SerializeField] private float bonusExtraSpinMin = 2.2f;
     [SerializeField] private float bonusExtraSpinMax = 2.4f;
 
-    private bool isMonitoring;
+    private bool isMonitoring = false;
     private Coroutine bonusStopCoroutine;
 
     private int bonusReelIndex = -1;
@@ -26,15 +29,15 @@ public class ReelManager : MonoBehaviour
         switch (day)
         {
             case 1:
-                bonusReelIndex = 0; // Giorno
+                bonusReelIndex = 0;
                 break;
 
             case 2:
-                bonusReelIndex = 1; // ブチャラティ
+                bonusReelIndex = 1;
                 break;
 
             case 3:
-                bonusReelIndex = 2; // アバッキオ
+                bonusReelIndex = 2;
                 break;
 
             default:
@@ -157,6 +160,7 @@ public class ReelManager : MonoBehaviour
         enabled = true;
     }
 
+    // 全リール停止を監視
     private void Update()
     {
         if (!isMonitoring)
@@ -168,10 +172,23 @@ public class ReelManager : MonoBehaviour
                 return;
         }
 
+        // 全リール停止
         UpdateTeamPower();
 
         isMonitoring = false;
         enabled = false;
+
+        // GameManagerに全リール停止を通知
+        if (gameManager != null)
+        {
+            Debug.Log("全リール停止を検知");
+
+            gameManager.OnAllReelsStopped();
+        }
+        else
+        {
+            Debug.LogError("GameManagerが設定されていません");
+        }
     }
 
     // チーム合計パワー更新
