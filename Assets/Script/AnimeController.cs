@@ -143,20 +143,23 @@ public class AnimeController : MonoBehaviour
                 if (setting.additionalImage != null)
                 {
                     yield return StartCoroutine(
-                        PlaySlideFromRight(setting.additionalImage)
+                        PlaySlideFromRight(setting.additionalImage) // 右からスライド＋振動
                     );
 
                     yield return new WaitForSeconds(
-                        setting.additionalDisplayTime
+                        setting.additionalDisplayTime // 追加演出表示時間
                     );
+
+                    HideImage(setting.additionalImage); // 追加演出を非表示にする
+
                 }
 
                 yield return StartCoroutine(
-                    PlayYScaleReveal(setting.jackpotImage)
+                    PlayYScaleReveal(setting.jackpotImage) // Y軸方向に開く＋振動
                 );
 
-                yield return new WaitForSeconds(
-                    setting.jackpotDisplayTime
+                yield return new WaitForSeconds( 
+                    setting.jackpotDisplayTime // Jackpot表示時間
                 );
             }
         }

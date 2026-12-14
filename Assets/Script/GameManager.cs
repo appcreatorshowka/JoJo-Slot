@@ -29,7 +29,7 @@ public class GameManager : MonoBehaviour
             day++;
             dayText.text = day.ToString("0"); // Dayのテキストを更新
 
-            if (day == 8) // Dayが8になったら背景を変更する
+            if (day == 5) // Dayが5になったら背景を変更する
             {
                 backgroundImage.sprite = venetiaBackground; // 背景をVenetiaに変更
             } 
