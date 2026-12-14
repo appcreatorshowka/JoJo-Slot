@@ -3,179 +3,362 @@ using System.Collections;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
+using DG.Tweening;
 
 public class AnimeController : MonoBehaviour
 {
+    [System.Serializable]
+    public class DaySetting
+    {
+        [Header("基本設定")]
+        public string characterName;
+        [Range(0, 7)] public int targetReelIndex;
+
+        [Header("初回抽選")]
+        [Range(0f, 100f)] public float hitProbability = 30f;
+        public Image hitImage;
+        public float hitDelay = 1.0f;
+        public float hitDisplayTime = 2.0f;
+
+        [Header("追加演出")]
+        public bool useAdditionalAnime = true;
+        [Range(0f, 100f)] public float additionalProbability = 30f;
+        public Image additionalImage;
+        public float additionalDisplayTime = 2.0f;
+
+        [Header("Jackpot")]
+        public Image jackpotImage;
+        public float jackpotDisplayTime = 2.0f;
+
+        [Header("ボーナス対象リール")]
+        public int[] bonusReelIndexes;
+    }
+
     [Header("Day設定")]
-    [SerializeField] private TMP_Text dayText; 
+    [SerializeField] private TMP_Text dayText;
+    [SerializeField] private DaySetting[] daySettings = new DaySetting[8];
 
-    [Header("Giorno画像")]
-    [SerializeField] private Image giornoImage;
-    [SerializeField] private Image giorno1Image;
-
-    [Header("抽選確率")]
-    [SerializeField, Range(0f, 100f)]
-    private float giornoProbability = 50f;
-
-    [SerializeField, Range(0f, 100f)]
-    private float giorno1Probability = 50f;
-
-    [Header("演出時間")]
-    [SerializeField] private float giornoStartDelay = 1.0f; // Giorno画像表示までの遅延時間
-    [SerializeField] private float giornoDisplayTime = 2.0f; // Giorno画像表示時間
-    [SerializeField] private float giorno1DisplayTime = 2.0f; // Giorno(1)画像表示時間
+    [Header("Reel Manager")]
+    [SerializeField] private ReelManager reelManager;
 
     [Header("通常回転時間")]
-    [SerializeField] private float normalSpinMin = 1.2f; // 最小回転時間
-    [SerializeField] private float normalSpinMax = 1.4f; // 最大回転時間
+    [SerializeField] private float normalSpinMin = 1.1f;
+    [SerializeField] private float normalSpinMax = 1.3f;
 
-    [Header("リール設定")]
-    [SerializeField] private ReelManager reelManager; // リールマネージャーの参照
+    [Header("中央拡大演出")]
+    [SerializeField] private float expandDuration = 0.5f;
 
-    private bool isPlaying;
+    [Header("右からスライド演出")]
+    [SerializeField] private float slideDuration = 0.5f;
+    [SerializeField] private float slideDistance = 800f;
 
-    private void Awake() // 初期化処理
+    [Header("Y Scale Reveal")]
+    [SerializeField] private float revealDuration = 0.7f;
+
+    [Header("振動")]
+    [SerializeField] private float additionalShakeDuration = 0.2f;
+    [SerializeField] private float jackpotShakeDuration = 0.35f;
+    [SerializeField] private float shakeStrength = 15f;
+
+    private bool isPlaying = false;
+
+    public void PlayAnime()
     {
-        ClearAnime(); // 初期化時に画像を非表示にする
-    }
-
-    public void PlayAnime() // アニメーション再生を開始するメソッド
-    {
-        if (isPlaying) // すでに再生中の場合は処理を中断
+        if (isPlaying)
             return;
 
-        StartCoroutine(CharacterSequence()); // キャラクター演出のシーケンスを開始
-    }
-
-    private IEnumerator CharacterSequence() // キャラクター演出のシーケンスを管理するコルーチン
-    {
-        isPlaying = true; // 再生中フラグを立てる
-        ClearAnime(); // 画像を非表示にする
-
-        if (dayText == null || // dayTextが設定されていない場合のエラーハンドリング
-            !int.TryParse(dayText.text.Trim(), out int day)) // dayTextのテキストを整数に変換できない場合のエラーハンドリング
+        if (dayText == null || reelManager == null)
         {
-            Debug.LogError("Dayの値を読み取れません");
-            isPlaying = false; // 再生中フラグを下ろす
-            yield break; // コルーチンを終了
+            Debug.LogError("AnimeController：DayTextまたはReelManagerが設定されていません");
+            return;
         }
 
-        Debug.Log("AnimeController開始 Day：" + day); // デバッグログにDayの値を出力
-
-        reelManager.SetBonusReelByDay(day); // Dayに応じたボーナスリールを設定
-
-        // Day 1：Giorno
-        if (day == 1)
+        if (!int.TryParse(dayText.text, out int day))
         {
-            yield return StartCoroutine(GiornoSequence());
+            Debug.LogError("Dayの数値を読み取れません");
+            return;
         }
-        // Day 2：ブチャラティ
-        else if (day == 2)
-        {
-            Debug.Log("Day 2：ブチャラティ");
 
-            reelManager.StartAllReels(
-                Random.Range(normalSpinMin, normalSpinMax)
-            );
+        if (day >= 1 && day <= 8)
+        {
+            if (daySettings == null || daySettings.Length < 8 ||
+                daySettings[day - 1] == null)
+            {
+                Debug.LogError("Day設定が不足しています");
+                return;
+            }
+
+            StartCoroutine(DaySequence(daySettings[day - 1]));
         }
-        // Day 3：アバッキオ
-        else if (day == 3)
+        else if (day == 9)
         {
-            Debug.Log("Day 3：アバッキオ");
-
-            reelManager.StartAllReels(
-                Random.Range(normalSpinMin, normalSpinMax)
-            );
+            StartCoroutine(Day9Sequence());
         }
         else
         {
-            reelManager.StartAllReels(
-                Random.Range(normalSpinMin, normalSpinMax)
-            );
+            Debug.Log("ゲーム終了：Day " + day);
+        }
+    }
+
+    private IEnumerator DaySequence(DaySetting setting)
+    {
+        isPlaying = true;
+        ClearAnime();
+
+        reelManager.SetBonusReels(setting.bonusReelIndexes);
+
+        Debug.Log(setting.characterName + " の抽選開始");
+
+        bool initialHit =
+            Random.Range(0f, 100f) < setting.hitProbability;
+
+        if (!initialHit)
+        {
+            float duration = Random.Range(normalSpinMin, normalSpinMax);
+            reelManager.StartAllReels(duration);
+
+            isPlaying = false;
+            yield break;
         }
 
+        reelManager.StartAllReelsContinuous();
+
+        yield return new WaitForSeconds(setting.hitDelay);
+
+        yield return StartCoroutine(PlayCenterExpand(setting.hitImage));
+
+        yield return new WaitForSeconds(setting.hitDisplayTime);
+
+        reelManager.BeginCharacterBonus();
+
+        bool additionalHit = false;
+
+        if (setting.useAdditionalAnime)
+        {
+            additionalHit =
+                Random.Range(0f, 100f) < setting.additionalProbability;
+
+            if (additionalHit)
+            {
+                if (setting.additionalImage != null)
+                {
+                    yield return StartCoroutine(
+                        PlaySlideFromRight(setting.additionalImage)
+                    );
+
+                    yield return new WaitForSeconds(
+                        setting.additionalDisplayTime
+                    );
+                }
+
+                yield return StartCoroutine(
+                    PlayYScaleReveal(setting.jackpotImage)
+                );
+
+                yield return new WaitForSeconds(
+                    setting.jackpotDisplayTime
+                );
+            }
+        }
+
+        reelManager.StopAllReelsContinuous(true, additionalHit);
+
+        ClearAnime();
         isPlaying = false;
     }
 
-    private IEnumerator GiornoSequence() // Giorno演出のシーケンスを管理するコルーチン
+    private IEnumerator Day9Sequence()
     {
-        bool giornoHit = // Giorno抽選
-            Random.Range(0f, 100f) < giornoProbability; // Giorno抽選確率に基づいて当選かどうかを判定
+        isPlaying = true;
+        ClearAnime();
 
-        if (!giornoHit) // Giornoが当選しなかった場合の処理
-        {
-            Debug.Log("Giorno：ハズレ"); // デバッグログにハズレを出力
+        Debug.Log("Day9：ボス戦（仮実装）");
 
-            reelManager.StartAllReels( // 全リールを通常状態で回転
-                Random.Range(normalSpinMin, normalSpinMax) // ランダムな回転時間を設定
-            );
+        float duration = Random.Range(normalSpinMin, normalSpinMax);
+        reelManager.StartAllReels(duration);
 
-            yield break; // コルーチンを終了
-        }
-
-        Debug.Log("Giorno：当選"); // デバッグログに当選を出力
-
-        reelManager.StartAllReelsContinuous(); // 全リールを通常状態で連続回転
-
-        yield return new WaitForSeconds(giornoStartDelay); // Giorno画像表示までの遅延時間を待機
-
-        // Giorno画像表示
-        ShowImage(giornoImage);
-
-        // Giorno画像表示と同時にボーナス回転開始
-        reelManager.BeginCharacterBonus();
-
-        yield return new WaitForSeconds(giornoDisplayTime); // Giorno画像表示時間を待機
-
-        // Giorno(1)抽選
-        bool giorno1Hit = // Giorno(1)抽選
-            Random.Range(0f, 100f) < giorno1Probability; // Giorno(1)抽選確率に基づいて当選かどうかを判定
-
-        if (giorno1Hit) // Giorno(1)が当選した場合の処理
-        {
-            Debug.Log("Giorno(1)：当選"); // デバッグログに当選を出力
-
-            ClearAnime(); // Giorno画像を非表示にする
-            ShowImage(giorno1Image); // Giorno(1)画像を表示する
-
-            yield return new WaitForSeconds(giorno1DisplayTime); // Giorno(1)画像表示時間を待機
-        }
-        else
-        {
-            Debug.Log("Giorno(1)：ハズレ"); // デバッグログにハズレを出力
-        }
-
-        ClearAnime(); // Giorno(1)画像を非表示にする
-
-        // 全リール停止
-        reelManager.StopAllReelsContinuous(
-            true,
-            giorno1Hit
-        );
+        isPlaying = false;
+        yield break;
     }
 
-    private void ShowImage(Image target)
+    // 中央から拡大
+    private IEnumerator PlayCenterExpand(Image target)
+    {
+        if (!ShowImage(target))
+            yield break;
+
+        RectTransform rect = target.rectTransform;
+        Vector3 originalScale = rect.localScale;
+
+        rect.localScale = Vector3.zero;
+
+        yield return rect.DOScale(
+            originalScale,
+            expandDuration
+        ).SetEase(Ease.OutBack).WaitForCompletion();
+    }
+
+    // 右からスライド＋画像自体を振動
+    private IEnumerator PlaySlideFromRight(Image target)
+    {
+        if (!ShowImage(target))
+            yield break;
+
+        RectTransform rect = target.rectTransform;
+        Vector2 originalPosition = rect.anchoredPosition;
+
+        rect.anchoredPosition =
+            originalPosition + Vector2.right * slideDistance;
+
+        yield return rect.DOAnchorPos(
+            originalPosition,
+            slideDuration
+        ).SetEase(Ease.OutCubic).WaitForCompletion();
+
+        yield return StartCoroutine(
+            PlayShake(rect, additionalShakeDuration)
+        );
+
+        rect.anchoredPosition = originalPosition;
+    }
+
+    // Y軸方向に開く＋画像自体を振動
+    private IEnumerator PlayYScaleReveal(Image target)
+    {
+
+        Debug.Log("Jackpot演出開始：" +
+            (target != null ? target.name : "Image未設定"));
+
+        if (target == null)
+        {
+            Debug.LogError("Jackpot Imageが設定されていません");
+            yield break;
+        }
+
+        if (!ShowImage(target))
+            yield break;
+
+        // 表示有効化直後の状態を確認
+        Debug.Log("===== Jackpot表示診断 =====");
+        Debug.Log("Image名：" + target.name);
+        Debug.Log("activeSelf：" + target.gameObject.activeSelf);
+        Debug.Log("activeInHierarchy：" + target.gameObject.activeInHierarchy);
+        Debug.Log("Image enabled：" + target.enabled);
+        Debug.Log("Sprite：" + (target.sprite != null ? target.sprite.name : "未設定"));
+        Debug.Log("Image alpha：" + target.color.a);
+
+        Transform parent = target.transform.parent;
+
+        while (parent != null)
+        {
+            Debug.Log("親：" + parent.name +
+                " / activeSelf：" + parent.gameObject.activeSelf +
+                " / activeInHierarchy：" + parent.gameObject.activeInHierarchy);
+
+            CanvasGroup group = parent.GetComponent<CanvasGroup>();
+
+            if (group != null)
+            {
+                Debug.Log("CanvasGroup：" + parent.name +
+                    " / alpha：" + group.alpha +
+                    " / interactable：" + group.interactable +
+                    " / blocksRaycasts：" + group.blocksRaycasts);
+            }
+
+            parent = parent.parent;
+        }
+
+        CanvasGroup ownGroup = target.GetComponent<CanvasGroup>();
+
+        if (ownGroup != null)
+        {
+            Debug.Log("自身CanvasGroup alpha：" + ownGroup.alpha);
+        }
+
+        Debug.Log("===========================");
+
+        RectTransform rect = target.rectTransform;
+
+        Debug.Log("JP Pos = " + rect.anchoredPosition);
+        Debug.Log("JP Scale = " + rect.localScale);
+        Debug.Log("JP Width = " + rect.rect.width);
+        Debug.Log("JP Height = " + rect.rect.height);
+
+        Vector3 originalScale = rect.localScale;
+
+        rect.localScale = new Vector3(
+            originalScale.x,
+            0f,
+            originalScale.z
+        );
+
+        yield return rect.DOScaleY(
+            originalScale.y,
+            revealDuration
+        ).SetEase(Ease.OutCubic).WaitForCompletion();
+
+        yield return StartCoroutine(
+            PlayShake(rect, jackpotShakeDuration)
+        );
+
+        rect.localScale = originalScale;
+    }
+
+    // 指定画像を振動
+    private IEnumerator PlayShake(RectTransform target, float duration)
+    {
+        if (target == null)
+            yield break;
+
+        Vector2 originalPosition = target.anchoredPosition;
+
+        yield return target.DOShakeAnchorPos(
+            duration,
+            shakeStrength,
+            20,
+            90f,
+            false,
+            true
+        ).WaitForCompletion();
+
+        target.anchoredPosition = originalPosition;
+    }
+
+    private bool ShowImage(Image target)
     {
         if (target == null)
         {
-            Debug.LogError("画像がInspectorに設定されていません");
-            return;
+            Debug.LogWarning("表示するImageが設定されていません");
+            return false;
         }
 
         target.gameObject.SetActive(true);
         target.enabled = true;
-        target.color = Color.white;
-        target.transform.SetAsLastSibling();
 
-        Debug.Log(target.name + " を表示しました");
+        return true;
+    }
+
+    private void HideImage(Image target)
+    {
+        if (target == null)
+            return;
+
+        target.gameObject.SetActive(false);
     }
 
     public void ClearAnime()
     {
-        if (giornoImage != null)
-            giornoImage.gameObject.SetActive(false);
+        if (daySettings == null)
+            return;
 
-        if (giorno1Image != null)
-            giorno1Image.gameObject.SetActive(false);
+        foreach (DaySetting setting in daySettings)
+        {
+            if (setting == null)
+                continue;
+
+            HideImage(setting.hitImage);
+            HideImage(setting.additionalImage);
+            HideImage(setting.jackpotImage);
+        }
     }
 }

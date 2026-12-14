@@ -765,7 +765,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 800, y: 400}
+  m_SizeDelta: {x: 1920, y: 1080}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &251552293
 MonoBehaviour:
@@ -1378,7 +1378,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 800, y: 400}
+  m_SizeDelta: {x: 1920, y: 1080}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &465345419
 MonoBehaviour:
@@ -1479,16 +1479,121 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::AnimeManager
   dayText: {fileID: 2004664273}
-  giornoImage: {fileID: 652501400}
-  giorno1Image: {fileID: 963960715}
-  giornoProbability: 100
-  giorno1Probability: 100
-  giornoStartDelay: 1
-  giornoDisplayTime: 5
-  giorno1DisplayTime: 5
+  daySettings:
+  - characterName: Giorno
+    targetReelIndex: 0
+    hitProbability: 100
+    hitImage: {fileID: 652501400}
+    hitDelay: 1
+    hitDisplayTime: 2
+    useAdditionalAnime: 1
+    additionalProbability: 100
+    additionalImage: {fileID: 0}
+    additionalDisplayTime: 2
+    jackpotImage: {fileID: 963960715}
+    jackpotDisplayTime: 2
+    bonusReelIndexes: 000000000400000006000000
+  - characterName: Mista
+    targetReelIndex: 1
+    hitProbability: 100
+    hitImage: {fileID: 788205244}
+    hitDelay: 1
+    hitDisplayTime: 2
+    useAdditionalAnime: 1
+    additionalProbability: 100
+    additionalImage: {fileID: 1195427861}
+    additionalDisplayTime: 2
+    jackpotImage: {fileID: 553167445}
+    jackpotDisplayTime: 2
+    bonusReelIndexes: 0100000002000000
+  - characterName: Trish
+    targetReelIndex: 2
+    hitProbability: 100
+    hitImage: {fileID: 251552293}
+    hitDelay: 1
+    hitDisplayTime: 2
+    useAdditionalAnime: 1
+    additionalProbability: 100
+    additionalImage: {fileID: 0}
+    additionalDisplayTime: 2
+    jackpotImage: {fileID: 560505337}
+    jackpotDisplayTime: 2
+    bonusReelIndexes: 02000000
+  - characterName: Bucciarati
+    targetReelIndex: 3
+    hitProbability: 100
+    hitImage: {fileID: 1422707261}
+    hitDelay: 1
+    hitDisplayTime: 2
+    useAdditionalAnime: 1
+    additionalProbability: 100
+    additionalImage: {fileID: 2063057691}
+    additionalDisplayTime: 2
+    jackpotImage: {fileID: 582258187}
+    jackpotDisplayTime: 2
+    bonusReelIndexes: 01000000030000000500000007000000
+  - characterName: Narancia
+    targetReelIndex: 4
+    hitProbability: 100
+    hitImage: {fileID: 741769854}
+    hitDelay: 1
+    hitDisplayTime: 2
+    useAdditionalAnime: 1
+    additionalProbability: 100
+    additionalImage: {fileID: 0}
+    additionalDisplayTime: 2
+    jackpotImage: {fileID: 1361317123}
+    jackpotDisplayTime: 2
+    bonusReelIndexes: 010000000400000007000000
+  - characterName: Polnareff
+    targetReelIndex: 5
+    hitProbability: 100
+    hitImage: {fileID: 465345419}
+    hitDelay: 1
+    hitDisplayTime: 2
+    useAdditionalAnime: 1
+    additionalProbability: 100
+    additionalImage: {fileID: 0}
+    additionalDisplayTime: 2
+    jackpotImage: {fileID: 1358077446}
+    jackpotDisplayTime: 2
+    bonusReelIndexes: 0000000001000000020000000300000004000000050000000600000007000000
+  - characterName: Abbacchio
+    targetReelIndex: 6
+    hitProbability: 100
+    hitImage: {fileID: 1207639705}
+    hitDelay: 1
+    hitDisplayTime: 2
+    useAdditionalAnime: 1
+    additionalProbability: 100
+    additionalImage: {fileID: 0}
+    additionalDisplayTime: 2
+    jackpotImage: {fileID: 1598440035}
+    jackpotDisplayTime: 2
+    bonusReelIndexes: 0300000006000000
+  - characterName: Fugo
+    targetReelIndex: 7
+    hitProbability: 100
+    hitImage: {fileID: 900167005}
+    hitDelay: 1
+    hitDisplayTime: 2
+    useAdditionalAnime: 1
+    additionalProbability: 100
+    additionalImage: {fileID: 0}
+    additionalDisplayTime: 2
+    jackpotImage: {fileID: 1245241160}
+    jackpotDisplayTime: 2
+    bonusReelIndexes: 07000000
+  reelManager: {fileID: 303999807}
   normalSpinMin: 1.2
   normalSpinMax: 1.4
-  reelManager: {fileID: 303999807}
+  expandDuration: 0.4
+  slideDuration: 0.5
+  slideDistance: 1200
+  revealDuration: 0.7
+  additionalShakeDuration: 1
+  jackpotShakeDuration: 1
+  shakeStrength: 30
 --- !u!1 &519420028
 GameObject:
   m_ObjectHideFlags: 0
@@ -1737,7 +1842,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 800, y: 400}
+  m_SizeDelta: {x: 1920, y: 1080}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &553167445
 MonoBehaviour:
@@ -1812,7 +1917,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 800, y: 400}
+  m_SizeDelta: {x: 1920, y: 1080}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &560505337
 MonoBehaviour:
@@ -1834,7 +1939,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: d2876541cada07f459bf4765232a3a55, type: 3}
+  m_Sprite: {fileID: 7933810879023300924, guid: c294ab1b5f35fcc4c9857c1a047ac4b8, type: 3}
   m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1
@@ -1936,7 +2041,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 800, y: 400}
+  m_SizeDelta: {x: 1920, y: 1080}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &582258187
 MonoBehaviour:
@@ -2232,7 +2337,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 800, y: 400}
+  m_SizeDelta: {x: 1920, y: 1080}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &652501400
 MonoBehaviour:
@@ -2532,7 +2637,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 800, y: 400}
+  m_SizeDelta: {x: 1920, y: 1080}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &741769854
 MonoBehaviour:
@@ -2761,7 +2866,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 800, y: 400}
+  m_SizeDelta: {x: 1920, y: 1080}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &788205244
 MonoBehaviour:
@@ -3068,7 +3173,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 800, y: 400}
+  m_SizeDelta: {x: 1920, y: 1080}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &900167005
 MonoBehaviour:
@@ -3218,7 +3323,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 800, y: 400}
+  m_SizeDelta: {x: 1920, y: 1080}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &963960715
 MonoBehaviour:
@@ -3988,7 +4093,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 512, y: 192}
+  m_SizeDelta: {x: 1920, y: 1080}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1195427861
 MonoBehaviour:
@@ -4063,7 +4168,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 800, y: 400}
+  m_SizeDelta: {x: 1920, y: 1080}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1207639705
 MonoBehaviour:
@@ -4427,7 +4532,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 800, y: 400}
+  m_SizeDelta: {x: 1920, y: 1080}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1245241160
 MonoBehaviour:
@@ -4905,7 +5010,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 800, y: 400}
+  m_SizeDelta: {x: 1920, y: 1080}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1358077446
 MonoBehaviour:
@@ -4980,7 +5085,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 800, y: 400}
+  m_SizeDelta: {x: 1920, y: 1080}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1361317123
 MonoBehaviour:
@@ -5267,7 +5372,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 800, y: 400}
+  m_SizeDelta: {x: 1920, y: 1080}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1422707261
 MonoBehaviour:
@@ -5714,7 +5819,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 800, y: 400}
+  m_SizeDelta: {x: 1920, y: 1080}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1598440035
 MonoBehaviour:
@@ -5864,7 +5969,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 512, y: 192}
+  m_SizeDelta: {x: 1024, y: 384}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1644134237
 MonoBehaviour:
@@ -7424,8 +7529,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 543, y: 181}
+  m_AnchoredPosition: {x: 0, y: 300}
+  m_SizeDelta: {x: 1086, y: 362}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &2063057691
 MonoBehaviour:

@@ -21,32 +21,16 @@ public class ReelManager : MonoBehaviour
     private bool isMonitoring = false;
     private Coroutine bonusStopCoroutine;
 
-    private int bonusReelIndex = -1;
+    // ボーナス対象リール
+    private int[] bonusReelIndexes = new int[0];
 
-    // Dayに対応するボーナス対象リールを設定
-    public void SetBonusReelByDay(int day)
+    // ボーナス対象リールを設定
+    public void SetBonusReels(int[] indexes)
     {
-        switch (day)
-        {
-            case 1:
-                bonusReelIndex = 0;
-                break;
+        bonusReelIndexes = indexes ?? new int[0];
 
-            case 2:
-                bonusReelIndex = 1;
-                break;
-
-            case 3:
-                bonusReelIndex = 2;
-                break;
-
-            default:
-                bonusReelIndex = -1;
-                break;
-        }
-
-        Debug.Log("Day：" + day +
-                  " / ボーナス対象リール：" + bonusReelIndex);
+        Debug.Log("ボーナス対象リール：" +
+                  string.Join(", ", bonusReelIndexes));
     }
 
     // 全リール通常連続回転
@@ -64,21 +48,24 @@ public class ReelManager : MonoBehaviour
         StartMonitoring();
     }
 
-    // 指定された対象リールをボーナスモードへ変更
+    // 指定されたリールをボーナスモードへ変更
     public void BeginCharacterBonus()
     {
-        if (bonusReelIndex < 0 || bonusReelIndex >= reels.Length)
+        foreach (int index in bonusReelIndexes)
         {
-            Debug.LogError("ボーナス対象リールが不正です");
-            return;
+            if (index < 0 || index >= reels.Length)
+            {
+                Debug.LogError("ボーナス対象リールが不正です：" + index);
+                continue;
+            }
+
+            if (reels[index] == null)
+                continue;
+
+            reels[index].BeginBonusContinuousSpin();
+
+            Debug.Log("ボーナス回転開始：リール " + index);
         }
-
-        if (reels[bonusReelIndex] == null)
-            return;
-
-        reels[bonusReelIndex].BeginBonusContinuousSpin();
-
-        Debug.Log("ボーナス回転開始：リール " + bonusReelIndex);
     }
 
     // 全リール通常回転
@@ -113,27 +100,26 @@ public class ReelManager : MonoBehaviour
             if (reels[i] == null)
                 continue;
 
-            if (bonusHit && i == bonusReelIndex)
+            // ボーナス対象リールは後から停止
+            if (bonusHit &&
+                System.Array.IndexOf(bonusReelIndexes, i) >= 0)
                 continue;
 
             reels[i].RequestStopContinuousSpin(false, false);
         }
 
-        if (bonusHit &&
-            bonusReelIndex >= 0 &&
-            bonusReelIndex < reels.Length &&
-            reels[bonusReelIndex] != null)
+        if (bonusHit && bonusReelIndexes.Length > 0)
         {
             bonusStopCoroutine = StartCoroutine(
-                StopBonusReel(bonusReelIndex, force20)
+                StopBonusReels(force20)
             );
         }
 
         StartMonitoring();
     }
 
-    // ボーナスリール追加回転後に停止
-    private IEnumerator StopBonusReel(int reelIndex, bool force20)
+    // ボーナスリールを追加回転後に停止
+    private IEnumerator StopBonusReels(bool force20)
     {
         float extraSpinTime = Random.Range(
             bonusExtraSpinMin,
@@ -142,12 +128,18 @@ public class ReelManager : MonoBehaviour
 
         yield return new WaitForSeconds(extraSpinTime);
 
-        if (reels[reelIndex] != null)
+        foreach (int index in bonusReelIndexes)
         {
-            reels[reelIndex].RequestStopContinuousSpin(
-                true,
-                force20
-            );
+            if (index < 0 || index >= reels.Length)
+                continue;
+
+            if (reels[index] != null)
+            {
+                reels[index].RequestStopContinuousSpin(
+                    true,
+                    force20
+                );
+            }
         }
 
         bonusStopCoroutine = null;
@@ -182,7 +174,6 @@ public class ReelManager : MonoBehaviour
         if (gameManager != null)
         {
             Debug.Log("全リール停止を検知");
-
             gameManager.OnAllReelsStopped();
         }
         else
