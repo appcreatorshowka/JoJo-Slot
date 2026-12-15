@@ -1,54 +1,106 @@
+
 using UnityEngine;
 using TMPro;
 using UnityEngine.UI;
 
 public class GameManager : MonoBehaviour
 {
+    [Header("Anime")]
     [SerializeField] private AnimeController animeController;
+
+    [Header("Day")]
     [SerializeField] private TMP_Text dayText;
 
-    [Header("背景設定")]
+    [Header("Background")]
     [SerializeField] private Image backgroundImage;
     [SerializeField] private Sprite venetiaBackground;
     [SerializeField] private Sprite romeBackground;
 
+    [Header("Screen Settings")]
+    [SerializeField] private GameObject normalSlotScreen;
+    [SerializeField] private GameObject assassinTeamScreen;
+
+    [Header("Team Power Transfer")]
+    [SerializeField] private TMP_Text normalTeamPowerText;
+    [SerializeField] private TMP_Text assassinTeamPowerText;
+
+    [Header("Assassin Team Images")]
+    [SerializeField] private Image[] assassinImages = new Image[7];
+    [SerializeField] private Sprite[] assassinSprites = new Sprite[7];
+
     private int day = 1;
-    private bool isSpinning = false; // 停止中
-    private bool firstSpin = true; // 初回スピン前
+    private bool isSpinning = false;
+    private bool firstSpin = true;
 
-    public void OnSlotButton() // スロットボタンが押されたときの処理
+    public void OnSlotButton()
     {
-        // 回転中は連打を受け付けない
-        if (isSpinning) return; // 回転中は処理を中断
+        if (isSpinning) return;
 
-        isSpinning = true; // 回転中フラグを立てる
+        isSpinning = true;
 
-        // 2回目以降はDayを進める
-        if (!firstSpin) // 初回のスピンではDayを進めない
+        if (!firstSpin)
         {
             day++;
-            dayText.text = day.ToString("0"); // Dayのテキストを更新
+            dayText.text = day.ToString("0");
 
-            if (day == 5) // Dayが5になったら背景を変更する
+            if (day == 5)
             {
-                backgroundImage.sprite = venetiaBackground; // 背景をVenetiaに変更
-            } 
-            else if (day == 9) // Dayが9になったら背景を変更する
+                backgroundImage.sprite = venetiaBackground;
+            }
+            else if (day == 9)
             {
-                backgroundImage.sprite = romeBackground; // 背景をRomeに変更
+                firstSpin = false;
+                StartAssassinTeamBattle();
+                return;
             }
         }
 
-        firstSpin = false; // 初回のスピンが終わったので、初回ではない状態にする
+        firstSpin = false;
 
-        animeController.PlayAnime(); // アニメーション再生を開始
+        animeController.PlayAnime();
     }
 
-    // 全リール停止後に呼び出す 
-    public void OnAllReelsStopped() // 全リール停止後の処理
+    private void StartAssassinTeamBattle()
+    {
+        Debug.Log("Day 9：Assassin Team Battle 開始");
+
+        // 総合力を引き継ぐ
+        if (normalTeamPowerText != null &&
+            assassinTeamPowerText != null)
+        {
+            assassinTeamPowerText.text = normalTeamPowerText.text;
+        }
+
+        // 7人の画像を設定
+        for (int i = 0; i < assassinImages.Length; i++)
+        {
+            if (assassinImages[i] == null) continue;
+            if (i >= assassinSprites.Length) continue;
+            if (assassinSprites[i] == null) continue;
+
+            assassinImages[i].sprite = assassinSprites[i];
+        }
+
+        // 画面切り替え
+        if (normalSlotScreen != null)
+        {
+            normalSlotScreen.SetActive(false);
+        }
+
+        if (assassinTeamScreen != null)
+        {
+            assassinTeamScreen.SetActive(true);
+        }
+
+        isSpinning = false;
+
+        // 今後ここに中ボス戦開始処理を追加
+    }
+
+    public void OnAllReelsStopped()
     {
         Debug.Log("全リール停止通知を受信");
 
-        isSpinning = false; // 回転中フラグを下ろす
+        isSpinning = false;
     }
 }
