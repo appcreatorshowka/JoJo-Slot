@@ -1,5 +1,6 @@
 
 using System.Collections;
+using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 
@@ -19,25 +20,61 @@ public class ReelManager : MonoBehaviour
     [SerializeField] private float bonusExtraSpinMax = 2.4f;
 
     private bool isMonitoring = false;
+    private bool notifiedAllStopped = false;
+
     private Coroutine bonusStopCoroutine;
 
-    // ボーナス対象リール
+    // 現在のボーナス対象リール
     private int[] bonusReelIndexes = new int[0];
 
-    // ボーナス対象リールを設定
+    // 通常当たり対象を設定
     public void SetBonusReels(int[] indexes)
     {
-        bonusReelIndexes = indexes ?? new int[0];
+        bonusReelIndexes = indexes != null
+            ? (int[])indexes.Clone()
+            : new int[0];
 
-        Debug.Log("ボーナス対象リール：" +
-                  string.Join(", ", bonusReelIndexes));
+        Debug.Log("[通常ボーナス対象] " +
+            string.Join(", ", bonusReelIndexes));
     }
 
-    // 全リール通常連続回転
+    // Jackpot対象を通常対象に追加する
+    public void SetJackpotBonusReels(int[] indexes)
+    {
+        List<int> combined = new List<int>();
+
+        // 通常当たり対象を維持
+        foreach (int index in bonusReelIndexes)
+        {
+            if (!combined.Contains(index))
+                combined.Add(index);
+        }
+
+        // Jackpot対象を追加
+        if (indexes != null)
+        {
+            foreach (int index in indexes)
+            {
+                if (!combined.Contains(index))
+                    combined.Add(index);
+            }
+        }
+
+        bonusReelIndexes = combined.ToArray();
+
+        Debug.Log("[Jackpotボーナス対象] " +
+            string.Join(", ", bonusReelIndexes));
+    }
+
+    // 全リール連続回転
     public void StartAllReelsContinuous()
     {
         if (reels == null || reels.Length == 0)
             return;
+
+        CancelBonusStop();
+
+        notifiedAllStopped = false;
 
         foreach (ReelController reel in reels)
         {
@@ -48,9 +85,15 @@ public class ReelManager : MonoBehaviour
         StartMonitoring();
     }
 
-    // 指定されたリールをボーナスモードへ変更
+    // 設定されている対象リールをボーナスモードへ
     public void BeginCharacterBonus()
     {
+        if (reels == null)
+            return;
+
+        Debug.Log("[ボーナス切替対象] " +
+            string.Join(", ", bonusReelIndexes));
+
         foreach (int index in bonusReelIndexes)
         {
             if (index < 0 || index >= reels.Length)
@@ -64,15 +107,17 @@ public class ReelManager : MonoBehaviour
 
             reels[index].BeginBonusContinuousSpin();
 
-            Debug.Log("ボーナス回転開始：リール " + index);
+            Debug.Log("ボーナス回転切替：リール " + index);
         }
     }
 
-    // 全リール通常回転
+    // 全リール時間指定回転
     public void StartAllReels(float duration)
     {
         if (reels == null || reels.Length == 0)
             return;
+
+        notifiedAllStopped = false;
 
         foreach (ReelController reel in reels)
         {
@@ -84,42 +129,45 @@ public class ReelManager : MonoBehaviour
     }
 
     // 全リール停止
-    public void StopAllReelsContinuous(bool bonusHit, bool force20)
+    public void StopAllReelsContinuous(bool bonusHit)
     {
         if (reels == null || reels.Length == 0)
             return;
 
-        if (bonusStopCoroutine != null)
-        {
-            StopCoroutine(bonusStopCoroutine);
-            bonusStopCoroutine = null;
-        }
+        CancelBonusStop();
 
         for (int i = 0; i < reels.Length; i++)
         {
             if (reels[i] == null)
                 continue;
 
-            // ボーナス対象リールは後から停止
+            // ボーナス対象は追加回転後に停止
             if (bonusHit &&
                 System.Array.IndexOf(bonusReelIndexes, i) >= 0)
+            {
                 continue;
+            }
 
+            // それ以外は通常停止
             reels[i].RequestStopContinuousSpin(false, false);
         }
 
         if (bonusHit && bonusReelIndexes.Length > 0)
         {
-            bonusStopCoroutine = StartCoroutine(
-                StopBonusReels(force20)
-            );
+            bonusStopCoroutine = StartCoroutine(StopBonusReels());
         }
 
         StartMonitoring();
     }
 
-    // ボーナスリールを追加回転後に停止
-    private IEnumerator StopBonusReels(bool force20)
+    // 旧呼び出しとの互換性
+    public void StopAllReelsContinuous(bool bonusHit, bool force20)
+    {
+        StopAllReelsContinuous(bonusHit);
+    }
+
+    // ボーナス対象を追加回転後に停止
+    private IEnumerator StopBonusReels()
     {
         float extraSpinTime = Random.Range(
             bonusExtraSpinMin,
@@ -135,65 +183,77 @@ public class ReelManager : MonoBehaviour
 
             if (reels[index] != null)
             {
-                reels[index].RequestStopContinuousSpin(
-                    true,
-                    force20
-                );
+                reels[index].RequestStopContinuousSpin(true, false);
             }
         }
 
         bonusStopCoroutine = null;
     }
 
-    // リール監視開始
+    private void CancelBonusStop()
+    {
+        if (bonusStopCoroutine != null)
+        {
+            StopCoroutine(bonusStopCoroutine);
+            bonusStopCoroutine = null;
+        }
+    }
+
     private void StartMonitoring()
     {
         isMonitoring = true;
-        enabled = true;
     }
 
-    // 全リール停止を監視
     private void Update()
     {
-        if (!isMonitoring)
+        if (!isMonitoring || reels == null)
             return;
+
+        UpdateTeamPower();
+
+        bool allStopped = true;
 
         foreach (ReelController reel in reels)
         {
             if (reel != null && reel.IsSpinning)
-                return;
+            {
+                allStopped = false;
+                break;
+            }
         }
 
-        // 全リール停止
-        UpdateTeamPower();
-
-        isMonitoring = false;
-        enabled = false;
-
-        // GameManagerに全リール停止を通知
-        if (gameManager != null)
+        if (allStopped && !notifiedAllStopped)
         {
-            Debug.Log("全リール停止を検知");
-            gameManager.OnAllReelsStopped();
-        }
-        else
-        {
-            Debug.LogError("GameManagerが設定されていません");
+            isMonitoring = false;
+            notifiedAllStopped = true;
+
+            Debug.Log("全リール停止");
+
+            if (gameManager != null)
+            {
+                gameManager.OnAllReelsStopped();
+            }
+            else
+            {
+                Debug.LogError("GameManagerが設定されていません");
+            }
         }
     }
 
     // チーム合計パワー更新
-    public void UpdateTeamPower()
+    private void UpdateTeamPower()
     {
-        int total = 0;
+        if (teamPowerText == null || reels == null)
+            return;
+
+        int totalPower = 0;
 
         foreach (ReelController reel in reels)
         {
             if (reel != null)
-                total += reel.Power;
+                totalPower += reel.Power;
         }
 
-        if (teamPowerText != null)
-            teamPowerText.text = total.ToString("000");
+        teamPowerText.text = totalPower.ToString();
     }
 }

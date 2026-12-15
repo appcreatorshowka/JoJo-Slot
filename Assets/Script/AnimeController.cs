@@ -15,23 +15,31 @@ public class AnimeController : MonoBehaviour
         [Range(0, 7)] public int targetReelIndex;
 
         [Header("初回抽選")]
-        [Range(0f, 100f)] public float hitProbability = 30f;
+        [Range(0f, 100f)]
+        public float hitProbability = 30f;
+
         public Image hitImage;
         public float hitDelay = 1.0f;
         public float hitDisplayTime = 2.0f;
 
         [Header("追加演出")]
         public bool useAdditionalAnime = true;
-        [Range(0f, 100f)] public float additionalProbability = 30f;
+
+        [Range(0f, 100f)]
+        public float additionalProbability = 30f;
+
         public Image additionalImage;
         public float additionalDisplayTime = 2.0f;
 
         [Header("Jackpot")]
+        [Range(0f, 100f)]
+        public float jackpotProbability = 60f;
+
         public Image jackpotImage;
         public float jackpotDisplayTime = 2.0f;
 
-        [Header("ボーナス対象リール")]
-        public int[] bonusReelIndexes;
+        [Header("Jackpot時のボーナス対象リール")]
+        public int[] jackpotBonusReelIndexes;
     }
 
     [Header("Day設定")]
@@ -81,7 +89,8 @@ public class AnimeController : MonoBehaviour
 
         if (day >= 1 && day <= 8)
         {
-            if (daySettings == null || daySettings.Length < 8 ||
+            if (daySettings == null ||
+                daySettings.Length < 8 ||
                 daySettings[day - 1] == null)
             {
                 Debug.LogError("Day設定が不足しています");
@@ -105,66 +114,103 @@ public class AnimeController : MonoBehaviour
         isPlaying = true;
         ClearAnime();
 
-        reelManager.SetBonusReels(setting.bonusReelIndexes);
+        // 通常当たりの対象は抽選対象リール1本
+        reelManager.SetBonusReels(
+            new int[] { setting.targetReelIndex }
+        );
 
         Debug.Log(setting.characterName + " の抽選開始");
 
         bool initialHit =
             Random.Range(0f, 100f) < setting.hitProbability;
 
+        // 初回ハズレ
         if (!initialHit)
         {
-            float duration = Random.Range(normalSpinMin, normalSpinMax);
+            float duration = Random.Range(
+                normalSpinMin,
+                normalSpinMax
+            );
+
             reelManager.StartAllReels(duration);
 
             isPlaying = false;
             yield break;
         }
 
+        // 全リール連続回転
         reelManager.StartAllReelsContinuous();
 
         yield return new WaitForSeconds(setting.hitDelay);
 
-        yield return StartCoroutine(PlayCenterExpand(setting.hitImage));
+        yield return StartCoroutine(
+            PlayCenterExpand(setting.hitImage)
+        );
 
         yield return new WaitForSeconds(setting.hitDisplayTime);
 
+        // 抽選対象リールをボーナスモードへ
         reelManager.BeginCharacterBonus();
 
-        bool additionalHit = false;
+        bool jackpotHit = false;
 
+        // 追加演出抽選
         if (setting.useAdditionalAnime)
         {
-            additionalHit =
-                Random.Range(0f, 100f) < setting.additionalProbability;
+            bool additionalHit =
+                Random.Range(0f, 100f) <
+                setting.additionalProbability;
 
             if (additionalHit)
             {
                 if (setting.additionalImage != null)
                 {
                     yield return StartCoroutine(
-                        PlaySlideFromRight(setting.additionalImage) // 右からスライド＋振動
+                        PlaySlideFromRight(setting.additionalImage)
                     );
 
                     yield return new WaitForSeconds(
-                        setting.additionalDisplayTime // 追加演出表示時間
+                        setting.additionalDisplayTime
                     );
 
-                    HideImage(setting.additionalImage); // 追加演出を非表示にする
-
+                    HideImage(setting.additionalImage);
                 }
 
-                yield return StartCoroutine(
-                    PlayYScaleReveal(setting.jackpotImage) // Y軸方向に開く＋振動
-                );
+                // Jackpot抽選
+                jackpotHit =
+                    Random.Range(0f, 100f) <
+                    setting.jackpotProbability;
 
-                yield return new WaitForSeconds( 
-                    setting.jackpotDisplayTime // Jackpot表示時間
-                );
+                if (jackpotHit)
+                {
+                    Debug.Log("Jackpot成立");
+
+                    // 通常対象を維持してJackpot対象を追加
+                    reelManager.SetJackpotBonusReels(
+                        setting.jackpotBonusReelIndexes
+                    );
+
+                    // 追加されたリールもボーナスモードへ
+                    reelManager.BeginCharacterBonus();
+
+                    yield return StartCoroutine(
+                        PlayYScaleReveal(setting.jackpotImage)
+                    );
+
+                    yield return new WaitForSeconds(
+                        setting.jackpotDisplayTime
+                    );
+                }
             }
         }
 
-        reelManager.StopAllReelsContinuous(true, additionalHit);
+        Debug.Log(
+            jackpotHit
+                ? "Jackpot成立"
+                : "通常当たりで終了"
+        );
+
+        reelManager.StopAllReelsContinuous(true);
 
         ClearAnime();
         isPlaying = false;
@@ -177,14 +223,17 @@ public class AnimeController : MonoBehaviour
 
         Debug.Log("Day9：ボス戦（仮実装）");
 
-        float duration = Random.Range(normalSpinMin, normalSpinMax);
+        float duration = Random.Range(
+            normalSpinMin,
+            normalSpinMax
+        );
+
         reelManager.StartAllReels(duration);
 
         isPlaying = false;
         yield break;
     }
 
-    // 中央から拡大
     private IEnumerator PlayCenterExpand(Image target)
     {
         if (!ShowImage(target))
@@ -201,7 +250,6 @@ public class AnimeController : MonoBehaviour
         ).SetEase(Ease.OutBack).WaitForCompletion();
     }
 
-    // 右からスライド＋画像自体を振動
     private IEnumerator PlaySlideFromRight(Image target)
     {
         if (!ShowImage(target))
@@ -225,13 +273,8 @@ public class AnimeController : MonoBehaviour
         rect.anchoredPosition = originalPosition;
     }
 
-    // Y軸方向に開く＋画像自体を振動
     private IEnumerator PlayYScaleReveal(Image target)
     {
-
-        Debug.Log("Jackpot演出開始：" +
-            (target != null ? target.name : "Image未設定"));
-
         if (target == null)
         {
             Debug.LogError("Jackpot Imageが設定されていません");
@@ -241,52 +284,7 @@ public class AnimeController : MonoBehaviour
         if (!ShowImage(target))
             yield break;
 
-        // 表示有効化直後の状態を確認
-        Debug.Log("===== Jackpot表示診断 =====");
-        Debug.Log("Image名：" + target.name);
-        Debug.Log("activeSelf：" + target.gameObject.activeSelf);
-        Debug.Log("activeInHierarchy：" + target.gameObject.activeInHierarchy);
-        Debug.Log("Image enabled：" + target.enabled);
-        Debug.Log("Sprite：" + (target.sprite != null ? target.sprite.name : "未設定"));
-        Debug.Log("Image alpha：" + target.color.a);
-
-        Transform parent = target.transform.parent;
-
-        while (parent != null)
-        {
-            Debug.Log("親：" + parent.name +
-                " / activeSelf：" + parent.gameObject.activeSelf +
-                " / activeInHierarchy：" + parent.gameObject.activeInHierarchy);
-
-            CanvasGroup group = parent.GetComponent<CanvasGroup>();
-
-            if (group != null)
-            {
-                Debug.Log("CanvasGroup：" + parent.name +
-                    " / alpha：" + group.alpha +
-                    " / interactable：" + group.interactable +
-                    " / blocksRaycasts：" + group.blocksRaycasts);
-            }
-
-            parent = parent.parent;
-        }
-
-        CanvasGroup ownGroup = target.GetComponent<CanvasGroup>();
-
-        if (ownGroup != null)
-        {
-            Debug.Log("自身CanvasGroup alpha：" + ownGroup.alpha);
-        }
-
-        Debug.Log("===========================");
-
         RectTransform rect = target.rectTransform;
-
-        Debug.Log("JP Pos = " + rect.anchoredPosition);
-        Debug.Log("JP Scale = " + rect.localScale);
-        Debug.Log("JP Width = " + rect.rect.width);
-        Debug.Log("JP Height = " + rect.rect.height);
-
         Vector3 originalScale = rect.localScale;
 
         rect.localScale = new Vector3(
@@ -307,8 +305,9 @@ public class AnimeController : MonoBehaviour
         rect.localScale = originalScale;
     }
 
-    // 指定画像を振動
-    private IEnumerator PlayShake(RectTransform target, float duration)
+    private IEnumerator PlayShake(
+        RectTransform target,
+        float duration)
     {
         if (target == null)
             yield break;
