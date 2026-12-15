@@ -154,7 +154,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: -240, y: -300}
-  m_SizeDelta: {x: 396, y: 216}
+  m_SizeDelta: {x: 480, y: 270}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &46229020
 MonoBehaviour:
@@ -228,8 +228,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -500, y: 0}
-  m_SizeDelta: {x: 400, y: 216}
+  m_AnchoredPosition: {x: -500, y: 50}
+  m_SizeDelta: {x: 480, y: 270}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &80232802
 MonoBehaviour:
@@ -764,8 +764,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 396, y: 216}
+  m_AnchoredPosition: {x: 0, y: 50}
+  m_SizeDelta: {x: 480, y: 270}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &229640060
 MonoBehaviour:
@@ -1255,8 +1255,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 500, y: 0}
-  m_SizeDelta: {x: 396, y: 216}
+  m_AnchoredPosition: {x: 500, y: 50}
+  m_SizeDelta: {x: 480, y: 270}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &378446134
 MonoBehaviour:
@@ -5734,7 +5734,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: 240, y: -300}
-  m_SizeDelta: {x: 396, y: 216}
+  m_SizeDelta: {x: 480, y: 270}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1353277840
 MonoBehaviour:
@@ -7971,24 +7971,20 @@ MonoBehaviour:
   romeBackground: {fileID: 21300000, guid: 88e23d2905b979c45be270462ab39769, type: 3}
   normalSlotScreen: {fileID: 1181327042}
   assassinTeamScreen: {fileID: 896992302}
+  defeatScreen: {fileID: 1177202231}
+  bossScreen: {fileID: 1690239231}
   normalTeamPowerText: {fileID: 1466348479}
   assassinTeamPowerText: {fileID: 945862738}
-  assassinImages:
-  - {fileID: 80232802}
-  - {fileID: 229640060}
-  - {fileID: 378446134}
-  - {fileID: 1931315697}
-  - {fileID: 46229020}
-  - {fileID: 1353277840}
-  - {fileID: 1844515050}
-  assassinSprites:
-  - {fileID: 2665207097134429589, guid: 47717f424a5814b44b511ee542e09351, type: 3}
-  - {fileID: -8637425265985069093, guid: a9a8c250f83d0094c937a611c4df61b7, type: 3}
-  - {fileID: 3666236457820205954, guid: ffb8faddc71a40944be6d65bd0674670, type: 3}
-  - {fileID: 649529340061992079, guid: 1b3e2f59cdc04cb4dbe4ee5c6f2a8d8d, type: 3}
-  - {fileID: 3245037945285809632, guid: 08d875cfd8e11cb4facc5e0defaf5584, type: 3}
-  - {fileID: -3891729389156622728, guid: cac30b9ae7f9cb841a418ee204386708, type: 3}
-  - {fileID: 2049071343828103892, guid: 3a1b471c7d48f014bbf915a4615fb624, type: 3}
+  assassinBattleController: {fileID: 1832712756}
+  assassinBattleBackground: {fileID: 896992304}
+  assassinBattleBackgrounds:
+  - {fileID: -5221102702788592369, guid: 8c1518826ac03574e904ae6548afe013, type: 3}
+  - {fileID: -3080672876258964776, guid: 046073edcf69bc34c8aea98b63dc3698, type: 3}
+  - {fileID: 6631133808390365330, guid: 43f2f7ce92412dd459b0e5db43ba98dc, type: 3}
+  - {fileID: 642047422221111313, guid: 127d8dbba535974479387f4940e44d6b, type: 3}
+  - {fileID: 7406769459823705793, guid: ae3d5514aa821d548898def986ed2cb1, type: 3}
+  - {fileID: 853386411505641939, guid: 8d94f2d8760b89f44910fa70bf5dfcc1, type: 3}
+  - {fileID: -694305796506418240, guid: a49c5245279a2c64980404a836491e43, type: 3}
 --- !u!4 &1736606545
 Transform:
   m_ObjectHideFlags: 0
@@ -8004,6 +8000,7 @@ Transform:
   m_Children:
   - {fileID: 303999806}
   - {fileID: 479502824}
+  - {fileID: 1832712755}
   m_Father: {fileID: 1703587238}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1795486805
@@ -8095,6 +8092,72 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
+--- !u!1 &1832712754
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1832712755}
+  - component: {fileID: 1832712756}
+  m_Layer: 0
+  m_Name: AssassinBattleController
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1832712755
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1832712754}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1736606545}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1832712756
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1832712754}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 92c06b134e37dcc47aba605666e6482a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::AssassinBattleController
+  gameManager: {fileID: 1736606544}
+  assassinImages:
+  - {fileID: 80232802}
+  - {fileID: 229640060}
+  - {fileID: 378446134}
+  - {fileID: 1931315697}
+  - {fileID: 46229020}
+  - {fileID: 1353277840}
+  - {fileID: 1844515050}
+  assassinSprites:
+  - {fileID: 2665207097134429589, guid: 47717f424a5814b44b511ee542e09351, type: 3}
+  - {fileID: -8637425265985069093, guid: a9a8c250f83d0094c937a611c4df61b7, type: 3}
+  - {fileID: 3666236457820205954, guid: ffb8faddc71a40944be6d65bd0674670, type: 3}
+  - {fileID: 649529340061992079, guid: 1b3e2f59cdc04cb4dbe4ee5c6f2a8d8d, type: 3}
+  - {fileID: 3245037945285809632, guid: 08d875cfd8e11cb4facc5e0defaf5584, type: 3}
+  - {fileID: -3891729389156622728, guid: cac30b9ae7f9cb841a418ee204386708, type: 3}
+  - {fileID: 2049071343828103892, guid: 3a1b471c7d48f014bbf915a4615fb624, type: 3}
+  moveDistance: 700
+  cutInDuration: 1.2
+  shakeDuration: 0.5
+  shakeStrength: 30
+  nextAssassinDelay: 0.3
 --- !u!1 &1840596881
 GameObject:
   m_ObjectHideFlags: 0
@@ -8179,7 +8242,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: 700, y: -300}
-  m_SizeDelta: {x: 396, y: 216}
+  m_SizeDelta: {x: 480, y: 270}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1844515050
 MonoBehaviour:
@@ -8303,7 +8366,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: -700, y: -300}
-  m_SizeDelta: {x: 396, y: 216}
+  m_SizeDelta: {x: 480, y: 270}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1931315697
 MonoBehaviour:
