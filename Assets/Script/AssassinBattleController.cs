@@ -35,7 +35,6 @@ public class AssassinBattleController : MonoBehaviour
         400, 380, 360, 340, 320, 300, 0
     };
 
-    // 行：総合力、列：暗殺者1～7人目
     private readonly int[,] probabilityTable =
     {
         { 100, 100, 100, 95, 95, 90, 90 },
@@ -115,7 +114,6 @@ public class AssassinBattleController : MonoBehaviour
             return;
         }
 
-        // 登場開始と同時に背景変更
         gameManager.ChangeAssassinBattleBackground(currentAssassin + 1);
 
         image.enabled = true;
@@ -129,7 +127,6 @@ public class AssassinBattleController : MonoBehaviour
 
         Debug.Log((currentAssassin + 1) + "人目 登場・背景変更");
 
-        // DOTween開始
         rect.DOAnchorPos(targetPosition, cutInDuration)
             .SetEase(Ease.OutCubic)
             .OnComplete(ResolveBattle);
@@ -195,7 +192,6 @@ public class AssassinBattleController : MonoBehaviour
         {
             if (!battleRunning) return;
 
-            // 撃破画像を残して次の暗殺者へ
             currentAssassin++;
 
             if (currentAssassin >= 7)
@@ -207,9 +203,7 @@ public class AssassinBattleController : MonoBehaviour
             DOVirtual.DelayedCall(nextAssassinDelay, () =>
             {
                 if (battleRunning)
-                {
                     ShowCurrentAssassin();
-                }
             });
         });
     }
@@ -219,9 +213,7 @@ public class AssassinBattleController : MonoBehaviour
         for (int i = 0; i < powerThresholds.Length; i++)
         {
             if (power >= powerThresholds[i])
-            {
                 return probabilityTable[i, index];
-            }
         }
 
         return 40;

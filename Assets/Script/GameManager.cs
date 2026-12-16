@@ -17,13 +17,17 @@ public class GameManager : MonoBehaviour
     [SerializeField] private Sprite venetiaBackground;
     [SerializeField] private Sprite romeBackground;
 
-    [Header("Screen Settings")]
+    [Header("Screens")]
     [SerializeField] private GameObject normalSlotScreen;
     [SerializeField] private GameObject assassinTeamScreen;
-    [SerializeField] private GameObject defeatScreen;
     [SerializeField] private GameObject bossScreen;
 
-    [Header("Team Power Transfer")]
+    [Header("Ending Management")]
+    [SerializeField] private GameObject gameEndRoot;
+    [SerializeField] private GameObject assassinDefeatEnding;
+    [SerializeField] private GameObject[] bossEndings = new GameObject[3];
+
+    [Header("Team Power")]
     [SerializeField] private TMP_Text normalTeamPowerText;
     [SerializeField] private TMP_Text assassinTeamPowerText;
 
@@ -34,7 +38,11 @@ public class GameManager : MonoBehaviour
     [SerializeField] private Image assassinBattleBackground;
     [SerializeField] private Sprite[] assassinBattleBackgrounds = new Sprite[7];
 
+    [Header("Boss Battle")]
+    [SerializeField] private BossBattleController bossBattleController;
+
     private int day = 1;
+    private int currentTeamPower = -1;
     private bool isSpinning = false;
     private bool firstSpin = true;
 
@@ -68,9 +76,9 @@ public class GameManager : MonoBehaviour
     {
         Debug.Log("Day 9：暗殺者チーム戦開始");
 
-        int power = GetTeamPower();
+        currentTeamPower = GetTeamPower();
 
-        if (power < 0)
+        if (currentTeamPower < 0)
         {
             Debug.LogError("総合力を取得できません。");
             isSpinning = false;
@@ -78,9 +86,9 @@ public class GameManager : MonoBehaviour
         }
 
         if (assassinTeamPowerText != null)
-        {
-            assassinTeamPowerText.text = power.ToString();
-        }
+            assassinTeamPowerText.text = currentTeamPower.ToString();
+
+        HideAllEndings();
 
         if (normalSlotScreen != null)
             normalSlotScreen.SetActive(false);
@@ -91,13 +99,9 @@ public class GameManager : MonoBehaviour
         isSpinning = false;
 
         if (assassinBattleController != null)
-        {
-            assassinBattleController.StartBattle(power);
-        }
+            assassinBattleController.StartBattle(currentTeamPower);
         else
-        {
-            Debug.LogError("AssassinBattleControllerが設定されていません。");
-        }
+            Debug.LogError("AssassinBattleControllerが未設定です。");
     }
 
     private int GetTeamPower()
@@ -117,7 +121,7 @@ public class GameManager : MonoBehaviour
         return -1;
     }
 
-    // 撃破成功後に呼び出す。defeatedCountは1～7。
+    // 暗殺者の登場時に背景を変更
     public void ChangeAssassinBattleBackground(int defeatedCount)
     {
         if (assassinBattleBackground == null)
@@ -143,28 +147,24 @@ public class GameManager : MonoBehaviour
 
         if (nextBackground == null)
         {
-            Debug.LogError(defeatedCount + "人目撃破後の背景画像が未設定です。");
+            Debug.LogError(defeatedCount + "人目の背景画像が未設定です。");
             return;
         }
 
         assassinBattleBackground.sprite = nextBackground;
 
-        Debug.Log(defeatedCount + "人目撃破後：背景変更");
+        Debug.Log(defeatedCount + "人目：背景変更");
     }
 
+    // 暗殺者チーム敗北
     public void OnAssassinBattleDefeated()
     {
         Debug.Log("暗殺者チームに敗北");
 
-        if (assassinTeamScreen != null)
-            assassinTeamScreen.SetActive(false);
-
-        if (defeatScreen != null)
-            defeatScreen.SetActive(true);
-        else
-            Debug.LogError("Defeat Screenが設定されていません。");
+        ShowAssassinDefeatEnding();
     }
 
+    // 暗殺者チーム突破
     public void OnAssassinBattleCleared()
     {
         Debug.Log("暗殺者7人全員撃破");
@@ -172,10 +172,110 @@ public class GameManager : MonoBehaviour
         if (assassinTeamScreen != null)
             assassinTeamScreen.SetActive(false);
 
+        StartBossBattle();
+    }
+
+    // 大ボス戦開始
+    private void StartBossBattle()
+    {
+        Debug.Log("大ボス戦開始");
+
+        HideAllEndings();
+
         if (bossScreen != null)
             bossScreen.SetActive(true);
         else
-            Debug.LogError("Boss Screenが設定されていません。");
+        {
+            Debug.LogError("Boss Screenが未設定です。");
+            return;
+        }
+
+        if (bossBattleController != null)
+            bossBattleController.StartBattle(currentTeamPower);
+        else
+            Debug.LogError("BossBattleControllerが未設定です。");
+    }
+
+    // 暗殺者チーム敗北エンディング
+    public void ShowAssassinDefeatEnding()
+    {
+        Debug.Log("暗殺者敗北エンディング表示");
+
+        HideBattleScreens();
+        HideAllEndings();
+
+        if (gameEndRoot != null)
+            gameEndRoot.SetActive(true);
+
+        if (assassinDefeatEnding != null)
+            assassinDefeatEnding.SetActive(true);
+        else
+            Debug.LogError("Assassin Defeat Endingが未設定です。");
+    }
+
+    // 大ボス戦エンディング
+    public void ShowBossEnding(int ending)
+    {
+        Debug.Log("大ボス戦 Ending " + ending);
+
+        if (ending < 1 || ending > 3)
+        {
+            Debug.LogError("エンディング番号が不正です：" + ending);
+            return;
+        }
+
+        HideBattleScreens();
+        HideAllEndings();
+
+        if (gameEndRoot != null)
+            gameEndRoot.SetActive(true);
+        else
+        {
+            Debug.LogError("Game End Rootが未設定です。");
+            return;
+        }
+
+        if (bossEndings[ending - 1] != null)
+        {
+            bossEndings[ending - 1].SetActive(true);
+            Debug.Log("大ボス戦 Ending " + ending + " 表示完了");
+        }
+        else
+        {
+            Debug.LogError("Boss Ending " + ending + " が未設定です。");
+        }
+    }
+
+    // 戦闘画面をすべて閉じる
+    private void HideBattleScreens()
+    {
+        if (normalSlotScreen != null)
+            normalSlotScreen.SetActive(false);
+
+        if (assassinTeamScreen != null)
+            assassinTeamScreen.SetActive(false);
+
+        if (bossScreen != null)
+            bossScreen.SetActive(false);
+    }
+
+    // エンディングをすべて閉じる
+    private void HideAllEndings()
+    {
+        if (gameEndRoot != null)
+            gameEndRoot.SetActive(false);
+
+        if (assassinDefeatEnding != null)
+            assassinDefeatEnding.SetActive(false);
+
+        if (bossEndings != null)
+        {
+            foreach (GameObject ending in bossEndings)
+            {
+                if (ending != null)
+                    ending.SetActive(false);
+            }
+        }
     }
 
     public void OnAllReelsStopped()
