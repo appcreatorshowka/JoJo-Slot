@@ -1,4 +1,3 @@
-
 using DG.Tweening;
 using UnityEngine;
 using UnityEngine.UI;
@@ -30,20 +29,34 @@ public class AssassinBattleController : MonoBehaviour
     private Vector2[] originalPositions = new Vector2[7];
     private Sprite[] originalSprites = new Sprite[7];
 
+    // 暗殺者の名前（戦闘順）
+    private readonly string[] assassinNames =
+    {
+        "ホルマジオ",
+        "イルーゾォ",
+        "プロシュート",
+        "ペッシ",
+        "メローネ",
+        "ギアッチョ",
+        "リゾット"
+    };
+
+    // 総合力の閾値
     private readonly int[] powerThresholds =
     {
         400, 380, 360, 340, 320, 300, 0
     };
 
+    // 撃破確率テーブル
     private readonly int[,] probabilityTable =
     {
         { 100, 100, 100, 95, 95, 90, 90 },
         { 100, 100, 100, 90, 90, 80, 80 },
-        {  90,  90,  90, 85, 85, 80, 80 },
-        {  90,  90,  90, 80, 80, 75, 75 },
-        {  80,  80,  80, 70, 70, 60, 60 },
-        {  70,  70,  70, 60, 60, 50, 50 },
-        {  60,  60,  60, 50, 50, 40, 40 }
+        { 90, 90, 90, 85, 85, 80, 80 },
+        { 90, 90, 90, 80, 80, 75, 75 },
+        { 80, 80, 80, 70, 70, 60, 60 },
+        { 70, 70, 70, 60, 60, 50, 50 },
+        { 60, 60, 60, 50, 50, 40, 40 }
     };
 
     private void Awake()
@@ -59,6 +72,7 @@ public class AssassinBattleController : MonoBehaviour
         }
     }
 
+    // 暗殺者チーム戦開始
     public void StartBattle(int power)
     {
         if (gameManager == null)
@@ -92,6 +106,7 @@ public class AssassinBattleController : MonoBehaviour
         ShowCurrentAssassin();
     }
 
+    // 現在の暗殺者を表示
     private void ShowCurrentAssassin()
     {
         if (!battleRunning) return;
@@ -101,6 +116,7 @@ public class AssassinBattleController : MonoBehaviour
             battleRunning = false;
 
             Debug.Log("暗殺者7人全員撃破");
+
             gameManager.OnAssassinBattleCleared();
             return;
         }
@@ -109,29 +125,39 @@ public class AssassinBattleController : MonoBehaviour
 
         if (image == null)
         {
-            Debug.LogError((currentAssassin + 1) + "人目のImageが未設定です。");
+            Debug.LogError(
+                (currentAssassin + 1) + "人目のImageが未設定です。"
+            );
+
             battleRunning = false;
             return;
         }
 
-        gameManager.ChangeAssassinBattleBackground(currentAssassin + 1);
+        gameManager.ChangeAssassinBattleBackground(
+            currentAssassin + 1
+        );
 
         image.enabled = true;
         image.color = Color.white;
 
         RectTransform rect = image.rectTransform;
-        Vector2 targetPosition = originalPositions[currentAssassin];
+
+        Vector2 targetPosition =
+            originalPositions[currentAssassin];
 
         rect.anchoredPosition =
             targetPosition + Vector2.down * moveDistance;
 
-        Debug.Log((currentAssassin + 1) + "人目 登場・背景変更");
+        Debug.Log(
+            (currentAssassin + 1) + "人目 登場・背景変更"
+        );
 
         rect.DOAnchorPos(targetPosition, cutInDuration)
             .SetEase(Ease.OutCubic)
             .OnComplete(ResolveBattle);
     }
 
+    // 戦闘結果を判定
     private void ResolveBattle()
     {
         if (!battleRunning) return;
@@ -149,18 +175,37 @@ public class AssassinBattleController : MonoBehaviour
 
         if (lottery < probability)
         {
-            Debug.Log((currentAssassin + 1) + "人目 撃破成功");
+            // 1～6人目：50、7人目：100
+            int bonusPower =
+                currentAssassin == 6 ? 100 : 50;
+
+            gameManager.AddTeamPower(bonusPower);
+
+            Debug.Log(
+                assassinNames[currentAssassin] +
+                " 撃破成功！ +" + bonusPower
+            );
+
             ShowDefeatedImage();
         }
         else
         {
-            Debug.Log((currentAssassin + 1) + "人目 撃破失敗");
+            Debug.Log(
+                assassinNames[currentAssassin] + "に敗北"
+            );
 
             battleRunning = false;
+
+            // 敗北した暗殺者名を登録
+            gameManager.SetDefeatedAssassinName(
+                assassinNames[currentAssassin]
+            );
+
             gameManager.OnAssassinBattleDefeated();
         }
     }
 
+    // 撃破後の画像を表示
     private void ShowDefeatedImage()
     {
         Image image = assassinImages[currentAssassin];
@@ -177,7 +222,9 @@ public class AssassinBattleController : MonoBehaviour
             );
         }
 
-        Debug.Log((currentAssassin + 1) + "人目 撃破・画像差し替え");
+        Debug.Log(
+            (currentAssassin + 1) + "人目 撃破・画像差し替え"
+        );
 
         RectTransform rect = image.rectTransform;
 
@@ -208,6 +255,7 @@ public class AssassinBattleController : MonoBehaviour
         });
     }
 
+    // 総合力と順番から撃破確率を取得
     private int GetProbability(int power, int index)
     {
         for (int i = 0; i < powerThresholds.Length; i++)
@@ -219,6 +267,7 @@ public class AssassinBattleController : MonoBehaviour
         return 40;
     }
 
+    // 戦闘停止
     public void StopBattle()
     {
         battleRunning = false;

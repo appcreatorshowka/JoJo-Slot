@@ -1,4 +1,3 @@
-
 using System.Collections;
 using System.Collections.Generic;
 using TMPro;
@@ -12,9 +11,6 @@ public class ReelManager : MonoBehaviour
     [Header("Game Manager")]
     [SerializeField] private GameManager gameManager;
 
-    [Header("Power Settings")]
-    [SerializeField] private TMP_Text teamPowerText;
-
     [Header("Bonus Reel Timing")]
     [SerializeField] private float bonusExtraSpinMin = 2.2f;
     [SerializeField] private float bonusExtraSpinMax = 2.4f;
@@ -23,6 +19,9 @@ public class ReelManager : MonoBehaviour
     private bool notifiedAllStopped = false;
 
     private Coroutine bonusStopCoroutine;
+
+    // 前回までの累積Power
+    private int previousTotalPower = 0;
 
     // 現在のボーナス対象リール
     private int[] bonusReelIndexes = new int[0];
@@ -43,14 +42,12 @@ public class ReelManager : MonoBehaviour
     {
         List<int> combined = new List<int>();
 
-        // 通常当たり対象を維持
         foreach (int index in bonusReelIndexes)
         {
             if (!combined.Contains(index))
                 combined.Add(index);
         }
 
-        // Jackpot対象を追加
         if (indexes != null)
         {
             foreach (int index in indexes)
@@ -141,14 +138,12 @@ public class ReelManager : MonoBehaviour
             if (reels[i] == null)
                 continue;
 
-            // ボーナス対象は追加回転後に停止
             if (bonusHit &&
                 System.Array.IndexOf(bonusReelIndexes, i) >= 0)
             {
                 continue;
             }
 
-            // それ以外は通常停止
             reels[i].RequestStopContinuousSpin(false, false);
         }
 
@@ -209,8 +204,6 @@ public class ReelManager : MonoBehaviour
         if (!isMonitoring || reels == null)
             return;
 
-        UpdateTeamPower();
-
         bool allStopped = true;
 
         foreach (ReelController reel in reels)
@@ -229,9 +222,19 @@ public class ReelManager : MonoBehaviour
 
             Debug.Log("全リール停止");
 
+            // 今回増えたPowerだけ取得
+            int dailyTeamPower = UpdateTeamPower();
+
             if (gameManager != null)
             {
+                // 今回のPowerだけ加算
+                gameManager.AddDailyTeamPower(dailyTeamPower);
+
                 gameManager.OnAllReelsStopped();
+
+                Debug.Log(
+                    "1日分のTeam Power：" + dailyTeamPower
+                );
             }
             else
             {
@@ -240,11 +243,11 @@ public class ReelManager : MonoBehaviour
         }
     }
 
-    // チーム合計パワー更新
-    private void UpdateTeamPower()
+    // チームPowerの増加分を計算
+    private int UpdateTeamPower()
     {
-        if (teamPowerText == null || reels == null)
-            return;
+        if (reels == null)
+            return 0;
 
         int totalPower = 0;
 
@@ -254,6 +257,12 @@ public class ReelManager : MonoBehaviour
                 totalPower += reel.Power;
         }
 
-        teamPowerText.text = totalPower.ToString();
+        // 前回との差分を計算
+        int dailyPower = totalPower - previousTotalPower;
+
+        // 今回の累積Powerを保存
+        previousTotalPower = totalPower;
+
+        return dailyPower;
     }
 }

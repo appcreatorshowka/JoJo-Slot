@@ -13,9 +13,13 @@ public class BossBattleController : MonoBehaviour
     [Header("Display Settings")]
     [SerializeField] private float displayDuration = 2f;
 
+    [Header("Ending Probability")]
+    [SerializeField] private int fixedEnd1Rate = 30;
+
     private Coroutine battleCoroutine;
     private bool isBattleRunning;
 
+    // 大ボス戦開始
     public void StartBattle(int teamPower)
     {
         if (isBattleRunning)
@@ -26,7 +30,7 @@ public class BossBattleController : MonoBehaviour
 
         if (gameManager == null)
         {
-            Debug.LogError("GameManagerが未設定です。");
+            Debug.LogError("GameManagerが設定されていません。");
             return;
         }
 
@@ -39,6 +43,7 @@ public class BossBattleController : MonoBehaviour
         battleCoroutine = StartCoroutine(BattleSequence(teamPower));
     }
 
+    // 大ボス戦シーケンス
     private IEnumerator BattleSequence(int teamPower)
     {
         Debug.Log("大ボス戦開始。総合力：" + teamPower);
@@ -49,22 +54,28 @@ public class BossBattleController : MonoBehaviour
         // エンディング抽選
         int ending = DrawEnding(teamPower);
 
-        Debug.Log("大ボス戦抽選結果：End" + ending);
+        Debug.Log("大ボス戦抽選結果：End番号 " + ending);
 
-        // End1・End2の場合はBoss(10)～Boss(14)
+        // End(1)・End(2)の場合はBoss(10)～Boss(14)
         if (ending == 1 || ending == 2)
         {
             yield return StartCoroutine(ShowBossImages(9, 14));
         }
 
-        // GameManagerに結果を通知
+        // ボス画像を非表示
         HideBossImages();
+
+        // GameManagerに結果を通知
+        // 0 = End
+        // 1 = End(1)
+        // 2 = End(2)
         gameManager.ShowBossEnding(ending);
 
         isBattleRunning = false;
         battleCoroutine = null;
     }
 
+    // ボス画像を順番に表示
     private IEnumerator ShowBossImages(int startIndex, int endIndex)
     {
         for (int i = startIndex; i < endIndex; i++)
@@ -81,48 +92,59 @@ public class BossBattleController : MonoBehaviour
         HideBossImages();
     }
 
+    // エンディング抽選
     private int DrawEnding(int teamPower)
     {
-        int end1Rate;
-        const int end2Rate = 30;
+        int endRate;
 
+        // End：総合力依存
         if (teamPower >= 400)
-            end1Rate = 60;
+            endRate = 60;
         else if (teamPower >= 380)
-            end1Rate = 50;
+            endRate = 50;
         else if (teamPower >= 360)
-            end1Rate = 40;
+            endRate = 40;
         else if (teamPower >= 340)
-            end1Rate = 30;
+            endRate = 30;
         else if (teamPower >= 320)
-            end1Rate = 20;
+            endRate = 20;
         else if (teamPower >= 300)
-            end1Rate = 10;
+            endRate = 10;
         else
-            end1Rate = 0;
+            endRate = 0;
 
-        int end3Rate = 100 - end1Rate - end2Rate;
+        // End(1)：固定確率
+        int end1Rate = Mathf.Clamp(fixedEnd1Rate, 0, 100 - endRate);
+
+        // End(2)：残り
+        int end2Rate = 100 - endRate - end1Rate;
+
         int roll = Random.Range(0, 100);
 
         Debug.Log(
-            "抽選値：" + roll +
-            " / End1：" + end1Rate +
-            "% / End2：" + end2Rate +
-            "% / End3：" + end3Rate + "%"
+            "エンディング抽選値：" + roll +
+            " / End：" + endRate +
+            "% / End(1)：" + end1Rate +
+            "% / End(2)：" + end2Rate + "%"
         );
 
-        if (roll < end1Rate)
+        // 0 = End
+        if (roll < endRate)
+            return 0;
+
+        // 1 = End(1)
+        if (roll < endRate + end1Rate)
             return 1;
 
-        if (roll < end1Rate + end2Rate)
-            return 2;
-
-        return 3;
+        // 2 = End(2)
+        return 2;
     }
 
+    // ボス画像をすべて非表示
     private void HideBossImages()
     {
-        if (bossImages == null) return;
+        if (bossImages == null)
+            return;
 
         foreach (GameObject boss in bossImages)
         {
@@ -131,6 +153,7 @@ public class BossBattleController : MonoBehaviour
         }
     }
 
+    // Inspector参照チェック
     private bool ValidateReferences()
     {
         if (bossImages == null || bossImages.Length < 14)
@@ -143,7 +166,9 @@ public class BossBattleController : MonoBehaviour
         {
             if (bossImages[i] == null)
             {
-                Debug.LogError("Boss Images Element " + i + " が未設定です。");
+                Debug.LogError(
+                    "Boss Images Element " + i + " が未設定です。"
+                );
                 return false;
             }
         }
@@ -151,6 +176,7 @@ public class BossBattleController : MonoBehaviour
         return true;
     }
 
+    // 大ボス戦停止
     public void StopBattle()
     {
         if (battleCoroutine != null)
