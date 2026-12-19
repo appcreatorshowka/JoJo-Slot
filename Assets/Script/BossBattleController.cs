@@ -1,4 +1,3 @@
-
 using System;
 using System.Collections;
 using System.Collections.Generic;
@@ -13,6 +12,12 @@ public enum CutInType
     ExpandVertical = 3
 }
 
+public enum ShakeTarget
+{
+    CutInOnly = 0,
+    WholeScreen = 1
+}
+
 [Serializable]
 public class BossImageEffect
 {
@@ -23,23 +28,20 @@ public class BossImageEffect
     public float moveDuration = 0.5f;
     public float holdDuration = 0.7f;
 
-    [Header("画面振動")]
+    [Header("振動設定")]
     public bool useShake = false;
+    public ShakeTarget shakeTarget = ShakeTarget.WholeScreen;
     public float shakeStrength = 30f;
     public float shakeDuration = 0.3f;
 }
 
 public class BossBattleController : MonoBehaviour
 {
-
     [Header("GameManager")]
     [SerializeField] private GameManager gameManager;
 
     [Header("Boss画像 1～14")]
     [SerializeField] private GameObject[] bossImages = new GameObject[14];
-
-    [Header("Boss画像表示時間")]
-    [SerializeField] private float displayDuration = 2f;
 
     [Header("エンディング抽選")]
     [SerializeField] private int fixedEnd1Rate = 30;
@@ -55,11 +57,6 @@ public class BossBattleController : MonoBehaviour
 
     private Vector2 shakeOriginalPosition;
     private bool isBattleRunning;
-    private bool isShaking;
-
-    //==================================================
-    // 初期化
-    //==================================================
 
     private void Awake()
     {
@@ -72,48 +69,35 @@ public class BossBattleController : MonoBehaviour
     {
         rootCanvas = null;
 
-        if (bossImages != null)
+        if (bossImages == null)
+            return;
+
+        foreach (GameObject bossImage in bossImages)
         {
-            foreach (GameObject bossImage in bossImages)
-            {
-                if (bossImage == null)
-                    continue;
+            if (bossImage == null)
+                continue;
 
-                rootCanvas = bossImage.GetComponentInParent<Canvas>();
+            rootCanvas = bossImage.GetComponentInParent<Canvas>();
 
-                if (rootCanvas != null)
-                    break;
-            }
+            if (rootCanvas != null)
+                break;
         }
 
         if (rootCanvas == null)
         {
-            Canvas[] canvases = FindObjectsByType<Canvas>();
-
-            if (canvases.Length > 0)
-                rootCanvas = canvases[0];
-        }
-
-        if (rootCanvas == null)
-        {
-            Debug.LogError("BossBattleController：Canvasが見つかりません。");
+            Debug.LogError("BossBattleController：Boss画像の親Canvasが見つかりません。");
             return;
         }
 
         canvasRect = rootCanvas.GetComponent<RectTransform>();
     }
 
-    //==================================================
-    // 画面振動用親オブジェクト
-    //==================================================
-
     private void PrepareShakeRoot()
     {
         if (rootCanvas == null || canvasRect == null)
             return;
 
-        Transform existing =
-            rootCanvas.transform.Find("BossBattle_ShakeRoot");
+        Transform existing = rootCanvas.transform.Find("BossBattle_ShakeRoot");
 
         if (existing != null)
         {
@@ -160,13 +144,8 @@ public class BossBattleController : MonoBehaviour
         }
 
         shakeRoot.SetAsFirstSibling();
-
         shakeOriginalPosition = shakeRoot.anchoredPosition;
     }
-
-    //==================================================
-    // 戦闘開始
-    //==================================================
 
     public void StartBattle(int teamPower)
     {
@@ -210,9 +189,7 @@ public class BossBattleController : MonoBehaviour
         {
             if (bossImages[i] == null)
             {
-                Debug.LogError(
-                    $"BossBattleController：Boss画像 {i + 1} が未設定です。"
-                );
+                Debug.LogError($"BossBattleController：Boss画像 {i + 1} が未設定です。");
                 return;
             }
 
@@ -229,24 +206,19 @@ public class BossBattleController : MonoBehaviour
         StartCoroutine(BattleSequence(teamPower));
     }
 
-    //==================================================
-    // 戦闘進行
-    //==================================================
-
     private IEnumerator BattleSequence(int teamPower)
     {
         Debug.Log($"Boss戦開始。総合パワー：{teamPower}");
 
-        // Boss 1～9
         yield return StartCoroutine(ShowBossImages(0, 9));
 
-        // エンディング抽選
+        if (!isBattleRunning)
+            yield break;
+
         int ending = DrawEnding(teamPower);
 
         Debug.Log($"Boss戦エンディング抽選結果：{ending}");
 
-        // End（0）・End1（1）の場合だけBoss 10～14を表示
-        // End2（2）はBoss 9で終了
         if (ending == 0 || ending == 1)
         {
             yield return StartCoroutine(ShowBossImages(9, 14));
@@ -260,10 +232,6 @@ public class BossBattleController : MonoBehaviour
 
         gameManager.ShowBossEnding(ending);
     }
-
-    //==================================================
-    // Boss画像表示
-    //==================================================
 
     private IEnumerator ShowBossImages(int startIndex, int endIndex)
     {
@@ -289,79 +257,101 @@ public class BossBattleController : MonoBehaviour
         }
     }
 
-    //==================================================
-    // Boss演出
-    //==================================================
-
     private IEnumerator PlayBossEffect(BossImageEffect effect)
     {
         if (effect == null)
-        {
-            yield return new WaitForSecondsRealtime(displayDuration);
             yield break;
+
+        Image cutInImage = null;
+
+        bool hasCutIn =
+            effect.cutInType != CutInType.None &&
+            effect.cutInSprite != null;
+
+        if (hasCutIn)
+        {
+            cutInImage = CreateCutInImage(effect);
         }
 
-        bool cutInFinished =
-            effect.cutInType == CutInType.None ||
-            effect.cutInSprite == null;
-
-        bool shakeFinished = !effect.useShake;
-
-        float elapsed = 0f;
-
-        if (!cutInFinished)
+        if (cutInImage != null)
         {
-            StartCoroutine(
-                PlayCutIn(effect, () => cutInFinished = true)
+            if (effect.cutInType == CutInType.ExpandVertical)
+            {
+                yield return StartCoroutine(
+                    PlayCutIn(effect, cutInImage)
+                );
+            }
+            else if (
+                effect.useShake &&
+                (
+                    effect.cutInType == CutInType.StopAtCenter ||
+                    effect.cutInType == CutInType.PassThrough
+                )
+            )
+            {
+                yield return StartCoroutine(
+                    PlayShakeAndCutIn(
+                        effect,
+                        cutInImage
+                    )
+                );
+            }
+            else
+            {
+                yield return StartCoroutine(
+                    PlayCutIn(effect, cutInImage)
+                );
+            }
+        }
+        else
+        {
+            if (effect.useShake)
+            {
+                yield return StartCoroutine(
+                    PlayShake(
+                        effect,
+                        null,
+                        effect.shakeTarget
+                    )
+                );
+            }
+
+            yield return new WaitForSecondsRealtime(
+                Mathf.Max(0f, effect.holdDuration)
             );
         }
 
-        if (!shakeFinished)
-        {
-            StartCoroutine(
-                PlayShake(effect, () => shakeFinished = true)
-            );
-        }
-
-        while (
-            elapsed < displayDuration ||
-            !cutInFinished ||
-            !shakeFinished
-        )
-        {
-            elapsed += Time.unscaledDeltaTime;
-            yield return null;
-        }
+        if (cutInImage != null)
+            RemoveCutInImage(cutInImage);
     }
 
-    //==================================================
-    // カットイン制御
-    //==================================================
+    private IEnumerator PlayShakeAndCutIn(
+        BossImageEffect effect,
+        Image cutInImage
+    )
+    {
+        Coroutine shakeCoroutine = StartCoroutine(
+            PlayShake(
+                effect,
+                cutInImage.rectTransform,
+                ShakeTarget.WholeScreen
+            )
+        );
+
+        yield return StartCoroutine(
+            PlayCutIn(effect, cutInImage)
+        );
+
+        yield return shakeCoroutine;
+    }
 
     private IEnumerator PlayCutIn(
         BossImageEffect effect,
-        Action onComplete
+        Image cutInImage
     )
     {
-        if (effect == null || effect.cutInSprite == null)
-        {
-            onComplete?.Invoke();
+        if (effect == null || cutInImage == null)
             yield break;
-        }
-
-        if (shakeRoot == null)
-        {
-            onComplete?.Invoke();
-            yield break;
-        }
-
-        Image cutInImage = CreateCutInImage(effect);
-
-        if (cutInImage == null)
-        {
-            onComplete?.Invoke();
-            yield break;
-        }
 
         RectTransform rect = cutInImage.rectTransform;
 
@@ -370,7 +360,6 @@ public class BossBattleController : MonoBehaviour
         float screenHalfWidth = canvasRect.rect.width * 0.5f;
         float imageHalfWidth = effect.cutInSize.x * 0.5f;
 
-        // 中央停止
         if (effect.cutInType == CutInType.StopAtCenter)
         {
             Vector2 startPosition = new Vector2(
@@ -391,8 +380,6 @@ public class BossBattleController : MonoBehaviour
                 Mathf.Max(0f, effect.holdDuration)
             );
         }
-
-        // 右から左へ通過
         else if (effect.cutInType == CutInType.PassThrough)
         {
             Vector2 startPosition = new Vector2(
@@ -413,9 +400,11 @@ public class BossBattleController : MonoBehaviour
                 endPosition,
                 duration
             );
-        }
 
-        // 中央から上下にExpand
+            yield return new WaitForSecondsRealtime(
+                Mathf.Max(0f, effect.holdDuration)
+            );
+        }
         else if (effect.cutInType == CutInType.ExpandVertical)
         {
             rect.anchoredPosition = Vector2.zero;
@@ -441,19 +430,22 @@ public class BossBattleController : MonoBehaviour
 
             rect.localScale = Vector3.one;
 
+            if (effect.useShake)
+            {
+                yield return StartCoroutine(
+                    PlayShake(
+                        effect,
+                        rect,
+                        ShakeTarget.CutInOnly
+                    )
+                );
+            }
+
             yield return new WaitForSecondsRealtime(
                 Mathf.Max(0f, effect.holdDuration)
             );
         }
-
-        RemoveCutInImage(cutInImage);
-
-        onComplete?.Invoke();
     }
-
-    //==================================================
-    // カットイン移動
-    //==================================================
 
     private IEnumerator MoveCutIn(
         RectTransform rect,
@@ -483,10 +475,6 @@ public class BossBattleController : MonoBehaviour
 
         rect.anchoredPosition = endPosition;
     }
-
-    //==================================================
-    // カットイン画像生成
-    //==================================================
 
     private Image CreateCutInImage(BossImageEffect effect)
     {
@@ -526,10 +514,6 @@ public class BossBattleController : MonoBehaviour
         return image;
     }
 
-    //==================================================
-    // カットイン削除
-    //==================================================
-
     private void RemoveCutInImage(Image image)
     {
         if (image == null)
@@ -551,31 +535,36 @@ public class BossBattleController : MonoBehaviour
         activeCutInImages.Clear();
     }
 
-    //==================================================
-    // 画面振動
-    //==================================================
-
     private IEnumerator PlayShake(
         BossImageEffect effect,
-        Action onComplete
+        RectTransform cutInRect,
+        ShakeTarget target
     )
     {
-        if (shakeRoot == null || effect == null)
-        {
-            onComplete?.Invoke();
+        if (effect == null)
             yield break;
+
+        RectTransform targetRect;
+
+        if (target == ShakeTarget.CutInOnly)
+        {
+            targetRect = cutInRect;
+
+            if (targetRect == null)
+                yield break;
+        }
+        else
+        {
+            targetRect = shakeRoot;
+
+            if (targetRect == null)
+                yield break;
         }
 
-        if (isShaking)
-            ResetShake();
-
-        isShaking = true;
-
-        shakeOriginalPosition = shakeRoot.anchoredPosition;
+        Vector2 originalPosition = targetRect.anchoredPosition;
 
         float duration = Mathf.Max(0f, effect.shakeDuration);
         float strength = Mathf.Max(0f, effect.shakeStrength);
-
         float elapsed = 0f;
 
         while (elapsed < duration)
@@ -585,36 +574,26 @@ public class BossBattleController : MonoBehaviour
             Vector2 randomOffset =
                 UnityEngine.Random.insideUnitCircle * strength;
 
-            shakeRoot.anchoredPosition =
-                shakeOriginalPosition + randomOffset;
+            targetRect.anchoredPosition =
+                originalPosition + randomOffset;
 
             yield return null;
         }
 
-        shakeRoot.anchoredPosition = shakeOriginalPosition;
-
-        isShaking = false;
-
-        onComplete?.Invoke();
+        targetRect.anchoredPosition = originalPosition;
     }
-
-    //==================================================
-    // 振動リセット
-    //==================================================
 
     private void ResetShake()
     {
         if (shakeRoot != null)
-        {
             shakeRoot.anchoredPosition = shakeOriginalPosition;
+
+        foreach (Image image in activeCutInImages)
+        {
+            if (image != null)
+                image.rectTransform.anchoredPosition = Vector2.zero;
         }
-
-        isShaking = false;
     }
-
-    //==================================================
-    // Boss画像をすべて非表示
-    //==================================================
 
     private void HideAllBossImages()
     {
@@ -627,10 +606,6 @@ public class BossBattleController : MonoBehaviour
                 boss.SetActive(false);
         }
     }
-
-    //==================================================
-    // エンディング抽選
-    //==================================================
 
     private int DrawEnding(int teamPower)
     {
@@ -657,15 +632,13 @@ public class BossBattleController : MonoBehaviour
             100 - endRate
         );
 
-        int end2Rate = 100 - endRate - end1Rate;
-
         int roll = UnityEngine.Random.Range(0, 100);
 
         Debug.Log(
             $"Boss抽選：Power={teamPower}, " +
             $"End={endRate}%, " +
             $"End1={end1Rate}%, " +
-            $"End2={end2Rate}%, " +
+            $"End2={100 - endRate - end1Rate}%, " +
             $"抽選値={roll}"
         );
 
@@ -678,10 +651,6 @@ public class BossBattleController : MonoBehaviour
         return 2;
     }
 
-    //==================================================
-    // 戦闘停止
-    //==================================================
-
     public void StopBattle()
     {
         StopAllCoroutines();
@@ -692,10 +661,6 @@ public class BossBattleController : MonoBehaviour
         ClearCutInImages();
         ResetShake();
     }
-
-    //==================================================
-    // 無効化・破棄時
-    //==================================================
 
     private void OnDisable()
     {

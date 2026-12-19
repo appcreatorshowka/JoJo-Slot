@@ -29,6 +29,11 @@ public class GameManager : MonoBehaviour
     [SerializeField] private TMP_Text normalTeamPowerText;
     [SerializeField] private TMP_Text assassinTeamPowerText;
 
+    [Header("Boss Ending Score")]
+    [SerializeField] private TMP_Text teamPowerText3;
+    [SerializeField] private TMP_Text teamPowerText4;
+    [SerializeField] private TMP_Text teamPowerText5;
+
     [Header("Assassin Battle")]
     [SerializeField] private AssassinBattleController assassinBattleController;
 
@@ -52,6 +57,9 @@ public class GameManager : MonoBehaviour
 
     // 日別Powerの二重加算防止
     private int lastAddedDailyPowerDay = 0;
+
+    // ボスエンディングスコアの二重加算防止
+    private bool bossEndingScoreApplied = false;
 
     // 現在の累積総合力を取得
     public int GetTeamPower()
@@ -102,11 +110,9 @@ public class GameManager : MonoBehaviour
 
         currentTeamPower += power;
 
-        // 中ボス戦のTeamPower
         if (assassinTeamPowerText != null)
             assassinTeamPowerText.text = currentTeamPower.ToString();
 
-        // End(3)の最終スコア
         if (finalScoreText != null)
             finalScoreText.text = currentTeamPower.ToString();
 
@@ -175,7 +181,6 @@ public class GameManager : MonoBehaviour
     {
         Debug.Log("Day9：暗殺者チーム戦開始");
 
-        // Day8終了時の総合力を(1)(2)へ反映
         if (assassinTeamPowerText != null)
             assassinTeamPowerText.text = currentTeamPower.ToString();
 
@@ -292,17 +297,18 @@ public class GameManager : MonoBehaviour
         else
             Debug.LogError("Assassin Defeat Endingが未設定です。");
 
-        // 敗北した暗殺者名
         if (defeatedAssassinText != null)
             defeatedAssassinText.text =
                 defeatedAssassinName + "に敗北した。";
 
-        // End(3)最終スコア
         if (finalScoreText != null)
             finalScoreText.text = currentTeamPower.ToString();
     }
 
     // 大ボス戦エンディング
+    // ending 0：End
+    // ending 1：End(2)
+    // ending 2：End(3)
     public void ShowBossEnding(int ending)
     {
         Debug.Log("大ボス戦 Ending " + ending);
@@ -318,6 +324,9 @@ public class GameManager : MonoBehaviour
             Debug.LogError("Boss Endingsには3つ設定してください。");
             return;
         }
+
+        // エンディング表示前にスコア加算
+        ApplyBossEndingScore(ending);
 
         HideBattleScreens();
         HideAllEndings();
@@ -345,6 +354,66 @@ public class GameManager : MonoBehaviour
                 "Boss Endings[" + ending + "] が未設定です。"
             );
         }
+    }
+
+    // ボスエンディング別スコア加算
+    private void ApplyBossEndingScore(int ending)
+    {
+        if (bossEndingScoreApplied)
+        {
+            Debug.LogWarning("ボスエンディングのスコアは加算済みです。");
+            return;
+        }
+
+        int bonusPower = 0;
+        TMP_Text targetText = null;
+
+        switch (ending)
+        {
+            case 0:
+                // End：+200 → TeamPower TMP(3)
+                bonusPower = 200;
+                targetText = teamPowerText3;
+                break;
+
+            case 1:
+                // End(2)：+100 → TeamPower TMP(4)
+                bonusPower = 100;
+                targetText = teamPowerText4;
+                break;
+
+            case 2:
+                // End(3)：+50 → TeamPower TMP(5)
+                bonusPower = 50;
+                targetText = teamPowerText5;
+                break;
+
+            default:
+                Debug.LogError("不正なエンディング番号です：" + ending);
+                return;
+        }
+
+        currentTeamPower += bonusPower;
+        bossEndingScoreApplied = true;
+
+        if (targetText != null)
+        {
+            targetText.text = currentTeamPower.ToString();
+        }
+        else
+        {
+            Debug.LogError(
+                "エンディング用TeamPower TMPがInspectorに設定されていません。"
+            );
+        }
+
+        if (finalScoreText != null)
+            finalScoreText.text = currentTeamPower.ToString();
+
+        Debug.Log(
+            "Boss Endingスコア加算：" + bonusPower +
+            " / 最終総合力：" + currentTeamPower
+        );
     }
 
     // 戦闘画面をすべて閉じる

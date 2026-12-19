@@ -7,6 +7,9 @@ public class AssassinBattleController : MonoBehaviour
     [Header("GameManager")]
     [SerializeField] private GameManager gameManager;
 
+    [Header("End(3) 撃破表示")]
+    [SerializeField] private GameObject[] bullets = new GameObject[6];
+
     [Header("暗殺者の画像（登場時）")]
     [SerializeField] private Image[] assassinImages = new Image[7];
 
@@ -83,6 +86,9 @@ public class AssassinBattleController : MonoBehaviour
 
         StopBattle();
 
+        // Bulletをすべて非表示にする
+        UpdateBullets(0);
+
         teamPower = power;
         currentAssassin = 0;
         battleRunning = true;
@@ -116,6 +122,9 @@ public class AssassinBattleController : MonoBehaviour
             battleRunning = false;
 
             Debug.Log("暗殺者7人全員撃破");
+
+            // 全員撃破したのでBulletをすべて表示
+            UpdateBullets(6);
 
             gameManager.OnAssassinBattleCleared();
             return;
@@ -196,6 +205,9 @@ public class AssassinBattleController : MonoBehaviour
 
             battleRunning = false;
 
+            // 撃破人数に応じてBulletを表示
+            UpdateBullets(currentAssassin);
+
             // 敗北した暗殺者名を登録
             gameManager.SetDefeatedAssassinName(
                 assassinNames[currentAssassin]
@@ -265,6 +277,17 @@ public class AssassinBattleController : MonoBehaviour
         }
 
         return 40;
+    }
+
+    // Bulletの表示を撃破人数に応じて切り替える
+    private void UpdateBullets(int defeatedCount)
+    {
+        for (int i = 0; i < bullets.Length; i++)
+        {
+            if (bullets[i] == null) continue;
+
+            bullets[i].SetActive(i < defeatedCount);
+        }
     }
 
     // 戦闘停止
