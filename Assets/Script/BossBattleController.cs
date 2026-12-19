@@ -5,31 +5,32 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 
+public enum CutInType
+{
+    None = 0,
+    StopAtCenter = 1,
+    PassThrough = 2,
+    ExpandVertical = 3
+}
+
+[Serializable]
+public class BossImageEffect
+{
+    [Header("カットイン")]
+    public CutInType cutInType = CutInType.None;
+    public Sprite cutInSprite;
+    public Vector2 cutInSize = new Vector2(900f, 300f);
+    public float moveDuration = 0.5f;
+    public float holdDuration = 0.7f;
+
+    [Header("画面振動")]
+    public bool useShake = false;
+    public float shakeStrength = 30f;
+    public float shakeDuration = 0.3f;
+}
+
 public class BossBattleController : MonoBehaviour
 {
-    public enum CutInType
-    {
-        None = 0,
-        StopAtCenter = 1,
-        PassThrough = 2,
-        ExpandVertical = 3
-    }
-
-    [Serializable]
-    public class BossImageEffect
-    {
-        [Header("カットイン")]
-        public CutInType cutInType = CutInType.None;
-        public Sprite cutInSprite;
-        public Vector2 cutInSize = new Vector2(900f, 300f);
-        public float moveDuration = 0.5f;
-        public float holdDuration = 0.7f;
-
-        [Header("画面振動")]
-        public bool useShake = false;
-        public float shakeStrength = 30f;
-        public float shakeDuration = 0.3f;
-    }
 
     [Header("GameManager")]
     [SerializeField] private GameManager gameManager;
