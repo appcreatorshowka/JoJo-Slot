@@ -2018,15 +2018,15 @@ MonoBehaviour:
     jackpotBonusReelIndexes: 0100000002000000
   - characterName: Bucciarati
     targetReelIndex: 3
-    hitProbability: 100
+    hitProbability: 30
     hitImage: {fileID: 1422707261}
     hitDelay: 1
     hitDisplayTime: 2
     useAdditionalAnime: 1
-    additionalProbability: 100
+    additionalProbability: 30
     additionalImage: {fileID: 2063057691}
     additionalDisplayTime: 2
-    jackpotProbability: 100
+    jackpotProbability: 40
     jackpotImage: {fileID: 582258187}
     jackpotDisplayTime: 2
     jackpotBonusReelIndexes: 000000000100000003000000040000000600000007000000
@@ -2046,15 +2046,15 @@ MonoBehaviour:
     jackpotBonusReelIndexes: 030000000400000005000000
   - characterName: Polnareff
     targetReelIndex: 5
-    hitProbability: 100
+    hitProbability: 30
     hitImage: {fileID: 465345419}
     hitDelay: 1
     hitDisplayTime: 2
     useAdditionalAnime: 1
-    additionalProbability: 100
+    additionalProbability: 30
     additionalImage: {fileID: 2008653526}
     additionalDisplayTime: 2
-    jackpotProbability: 100
+    jackpotProbability: 30
     jackpotImage: {fileID: 1358077446}
     jackpotDisplayTime: 2
     jackpotBonusReelIndexes: 0000000001000000020000000300000004000000050000000600000007000000
@@ -2315,7 +2315,7 @@ Camera:
   m_Enabled: 1
   serializedVersion: 2
   m_ClearFlags: 2
-  m_BackGroundColor: {r: 0.19215687, g: 0.3019608, b: 0.4745098, a: 0}
+  m_BackGroundColor: {r: 0, g: 0, b: 0, a: 0}
   m_projectionMatrixMode: 1
   m_GateFitMode: 2
   m_FOVAxisMode: 0

@@ -1,4 +1,3 @@
-
 using System.Collections;
 using System.Collections.Generic;
 using TMPro;
@@ -322,7 +321,7 @@ public class ReelController : MonoBehaviour
         }
     }
 
-    // 数字を1行ずつ回転
+    // 数字を1行ずつ回転（通常モード軽量化）
     private void RotateNumbers()
     {
         string first = numbers[0];
@@ -336,10 +335,8 @@ public class ReelController : MonoBehaviour
         }
         else
         {
+            // 通常モードでは不要なメッシュ・色更新を省略
             numberText.text = string.Join("\n", numbers);
-            numberText.ForceMeshUpdate();
-
-            ResetNumberColors();
         }
     }
 
