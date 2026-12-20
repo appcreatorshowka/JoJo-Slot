@@ -365,6 +365,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: Frame (Abbacchio)
       objectReference: {fileID: 0}
+    - target: {fileID: 8312585080871323507, guid: 22eb81f22376b8649baac9ab3073fef4, type: 3}
+      propertyPath: m_IsActive
+      value: 1
+      objectReference: {fileID: 0}
     - target: {fileID: 8721334548864761176, guid: 22eb81f22376b8649baac9ab3073fef4, type: 3}
       propertyPath: m_Sprite
       value: 
@@ -414,7 +418,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: 150, y: 0}
-  m_SizeDelta: {x: 100, y: 50}
+  m_SizeDelta: {x: 150, y: 50}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &146089701
 MonoBehaviour:
@@ -436,7 +440,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: 000
+  m_text: 0000
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 501e635a576049240ad0cb205c54133d, type: 2}
   m_sharedMaterial: {fileID: 4055509780715622582, guid: 501e635a576049240ad0cb205c54133d, type: 2}
@@ -1739,6 +1743,10 @@ PrefabInstance:
     - target: {fileID: 8312585080871323507, guid: 22eb81f22376b8649baac9ab3073fef4, type: 3}
       propertyPath: m_Name
       value: Frame (Pornareff)
+      objectReference: {fileID: 0}
+    - target: {fileID: 8312585080871323507, guid: 22eb81f22376b8649baac9ab3073fef4, type: 3}
+      propertyPath: m_IsActive
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 8721334548864761176, guid: 22eb81f22376b8649baac9ab3073fef4, type: 3}
       propertyPath: m_Sprite
@@ -3146,8 +3154,8 @@ MonoBehaviour:
   - cutInType: 0
     cutInSprite: {fileID: 0}
     cutInSize: {x: 900, y: 300}
-    moveDuration: 0.5
-    holdDuration: 2
+    moveDuration: 2.5
+    holdDuration: 2.5
     useShake: 0
     shakeTarget: 1
     shakeStrength: 30
@@ -3173,8 +3181,8 @@ MonoBehaviour:
   - cutInType: 0
     cutInSprite: {fileID: 0}
     cutInSize: {x: 900, y: 300}
-    moveDuration: 0.5
-    holdDuration: 2
+    moveDuration: 2.5
+    holdDuration: 2.5
     useShake: 0
     shakeTarget: 1
     shakeStrength: 30
@@ -3182,8 +3190,8 @@ MonoBehaviour:
   - cutInType: 0
     cutInSprite: {fileID: 0}
     cutInSize: {x: 900, y: 300}
-    moveDuration: 0.5
-    holdDuration: 2
+    moveDuration: 2.5
+    holdDuration: 2.5
     useShake: 0
     shakeTarget: 1
     shakeStrength: 30
@@ -3192,7 +3200,7 @@ MonoBehaviour:
     cutInSprite: {fileID: 21300000, guid: 096199fbb8c63b842a6323652e4ebd10, type: 3}
     cutInSize: {x: 2700, y: 900}
     moveDuration: 2
-    holdDuration: 2
+    holdDuration: 1.5
     useShake: 1
     shakeTarget: 1
     shakeStrength: 30
@@ -3200,8 +3208,8 @@ MonoBehaviour:
   - cutInType: 3
     cutInSprite: {fileID: 21300000, guid: 2fa32c93cce5dca45b57b3e9be24c7dc, type: 3}
     cutInSize: {x: 1620, y: 540}
-    moveDuration: 1
-    holdDuration: 2
+    moveDuration: 2
+    holdDuration: 1.5
     useShake: 1
     shakeTarget: 1
     shakeStrength: 30
@@ -3209,8 +3217,8 @@ MonoBehaviour:
   - cutInType: 0
     cutInSprite: {fileID: 0}
     cutInSize: {x: 900, y: 300}
-    moveDuration: 0.5
-    holdDuration: 2
+    moveDuration: 2.5
+    holdDuration: 2.5
     useShake: 0
     shakeTarget: 1
     shakeStrength: 30
@@ -3219,23 +3227,23 @@ MonoBehaviour:
     cutInSprite: {fileID: 21300000, guid: d39653103ebb739429595d2288e98d27, type: 3}
     cutInSize: {x: 1620, y: 540}
     moveDuration: 3
+    holdDuration: 1.5
+    useShake: 1
+    shakeTarget: 1
+    shakeStrength: 30
+    shakeDuration: 0.3
+  - cutInType: 0
+    cutInSprite: {fileID: 0}
+    cutInSize: {x: 900, y: 300}
+    moveDuration: 2
     holdDuration: 2
     useShake: 1
     shakeTarget: 1
     shakeStrength: 30
     shakeDuration: 0.3
-  - cutInType: 0
-    cutInSprite: {fileID: 0}
-    cutInSize: {x: 900, y: 300}
-    moveDuration: 0.5
-    holdDuration: 1
-    useShake: 1
-    shakeTarget: 1
-    shakeStrength: 30
-    shakeDuration: 0.3
   - cutInType: 2
     cutInSprite: {fileID: 21300000, guid: 8f755f9cafd08d04e9a65beb829815e5, type: 3}
-    cutInSize: {x: 1920, y: 1080}
+    cutInSize: {x: 2496, y: 1404}
     moveDuration: 3
     holdDuration: 0.5
     useShake: 1
@@ -3244,18 +3252,18 @@ MonoBehaviour:
     shakeDuration: 2
   - cutInType: 2
     cutInSprite: {fileID: 21300000, guid: 8f755f9cafd08d04e9a65beb829815e5, type: 3}
-    cutInSize: {x: 1920, y: 1080}
+    cutInSize: {x: 2496, y: 1404}
     moveDuration: 3
     holdDuration: 0.5
     useShake: 1
     shakeTarget: 1
     shakeStrength: 10
     shakeDuration: 2
-  - cutInType: 0
-    cutInSprite: {fileID: 0}
-    cutInSize: {x: 900, y: 300}
-    moveDuration: 0.5
-    holdDuration: 1
+  - cutInType: 3
+    cutInSprite: {fileID: 21300000, guid: 483594a9b33876345a1f4a6695fba7fc, type: 3}
+    cutInSize: {x: 3240, y: 1080}
+    moveDuration: 1
+    holdDuration: 1.5
     useShake: 1
     shakeTarget: 1
     shakeStrength: 30
@@ -4035,7 +4043,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: 150, y: 0}
-  m_SizeDelta: {x: 100, y: 50}
+  m_SizeDelta: {x: 150, y: 50}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &780221610
 MonoBehaviour:
@@ -4057,7 +4065,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: 000
+  m_text: 0000
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 501e635a576049240ad0cb205c54133d, type: 2}
   m_sharedMaterial: {fileID: 4055509780715622582, guid: 501e635a576049240ad0cb205c54133d, type: 2}
@@ -5189,7 +5197,19 @@ MonoBehaviour:
   m_TargetGraphic: {fileID: 1001318639}
   m_OnClick:
     m_PersistentCalls:
-      m_Calls: []
+      m_Calls:
+      - m_Target: {fileID: 0}
+        m_TargetAssemblyTypeName: 
+        m_MethodName: 
+        m_Mode: 1
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: 
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
 --- !u!114 &1001318639
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -5398,6 +5418,10 @@ PrefabInstance:
     - target: {fileID: 8312585080871323507, guid: 22eb81f22376b8649baac9ab3073fef4, type: 3}
       propertyPath: m_Name
       value: Frame (Bucciarati)
+      objectReference: {fileID: 0}
+    - target: {fileID: 8312585080871323507, guid: 22eb81f22376b8649baac9ab3073fef4, type: 3}
+      propertyPath: m_IsActive
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 8721334548864761176, guid: 22eb81f22376b8649baac9ab3073fef4, type: 3}
       propertyPath: m_Sprite
@@ -6036,6 +6060,7 @@ GameObject:
   - component: {fileID: 1181327043}
   - component: {fileID: 1181327045}
   - component: {fileID: 1181327044}
+  - component: {fileID: 1181327046}
   m_Layer: 5
   m_Name: Slot Panel
   m_TagString: Untagged
@@ -6112,6 +6137,18 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1181327042}
   m_CullTransparentMesh: 1
+--- !u!225 &1181327046
+CanvasGroup:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1181327042}
+  m_Enabled: 1
+  m_Alpha: 1
+  m_Interactable: 1
+  m_BlocksRaycasts: 1
+  m_IgnoreParentGroups: 0
 --- !u!1 &1182271728
 GameObject:
   m_ObjectHideFlags: 0
@@ -6343,7 +6380,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: 150, y: 0}
-  m_SizeDelta: {x: 100, y: 50}
+  m_SizeDelta: {x: 150, y: 50}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1205642342
 MonoBehaviour:
@@ -6365,7 +6402,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: 000
+  m_text: 0000
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 501e635a576049240ad0cb205c54133d, type: 2}
   m_sharedMaterial: {fileID: 4055509780715622582, guid: 501e635a576049240ad0cb205c54133d, type: 2}
@@ -7179,6 +7216,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: Frame (Mista)
       objectReference: {fileID: 0}
+    - target: {fileID: 8312585080871323507, guid: 22eb81f22376b8649baac9ab3073fef4, type: 3}
+      propertyPath: m_IsActive
+      value: 1
+      objectReference: {fileID: 0}
     - target: {fileID: 8721334548864761176, guid: 22eb81f22376b8649baac9ab3073fef4, type: 3}
       propertyPath: m_Sprite
       value: 
@@ -7558,7 +7599,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!224 &1340340298
 RectTransform:
   m_ObjectHideFlags: 0
@@ -7572,7 +7613,7 @@ RectTransform:
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 1001318637}
-  m_Father: {fileID: 2144043846}
+  m_Father: {fileID: 1696209137}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
@@ -8967,6 +9008,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: Frame (Narancia)
       objectReference: {fileID: 0}
+    - target: {fileID: 8312585080871323507, guid: 22eb81f22376b8649baac9ab3073fef4, type: 3}
+      propertyPath: m_IsActive
+      value: 1
+      objectReference: {fileID: 0}
     - target: {fileID: 8721334548864761176, guid: 22eb81f22376b8649baac9ab3073fef4, type: 3}
       propertyPath: m_Sprite
       value: 
@@ -8998,7 +9043,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &1533098907
 RectTransform:
   m_ObjectHideFlags: 0
@@ -9515,7 +9560,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &1653834723
 RectTransform:
   m_ObjectHideFlags: 0
@@ -9669,7 +9714,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &1663085871
 RectTransform:
   m_ObjectHideFlags: 0
@@ -9828,6 +9873,10 @@ PrefabInstance:
     - target: {fileID: 8312585080871323507, guid: 22eb81f22376b8649baac9ab3073fef4, type: 3}
       propertyPath: m_Name
       value: Frame (Fugo)
+      objectReference: {fileID: 0}
+    - target: {fileID: 8312585080871323507, guid: 22eb81f22376b8649baac9ab3073fef4, type: 3}
+      propertyPath: m_IsActive
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 8721334548864761176, guid: 22eb81f22376b8649baac9ab3073fef4, type: 3}
       propertyPath: m_Sprite
@@ -10098,7 +10147,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!224 &1690301803
 RectTransform:
   m_ObjectHideFlags: 0
@@ -10300,6 +10349,7 @@ RectTransform:
   m_LocalScale: {x: 0, y: 0, z: 0}
   m_ConstrainProportionsScale: 0
   m_Children:
+  - {fileID: 1340340298}
   - {fileID: 1181327043}
   - {fileID: 2144043846}
   - {fileID: 693400731}
@@ -10665,7 +10715,9 @@ MonoBehaviour:
   backgroundImage: {fileID: 714721444}
   venetiaBackground: {fileID: 5149944696701608020, guid: 66bbe8faa72979a48af6c084a03a8cad, type: 3}
   romeBackground: {fileID: 21300000, guid: 88e23d2905b979c45be270462ab39769, type: 3}
+  gameStartScreen: {fileID: 1340340297}
   normalSlotScreen: {fileID: 1181327042}
+  normalSlotCanvasGroup: {fileID: 1181327046}
   assassinTeamScreen: {fileID: 896992302}
   bossScreen: {fileID: 1690239231}
   gameEndRoot: {fileID: 1177202231}
@@ -12835,6 +12887,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: Frame (Trish)
       objectReference: {fileID: 0}
+    - target: {fileID: 8312585080871323507, guid: 22eb81f22376b8649baac9ab3073fef4, type: 3}
+      propertyPath: m_IsActive
+      value: 1
+      objectReference: {fileID: 0}
     - target: {fileID: 8721334548864761176, guid: 22eb81f22376b8649baac9ab3073fef4, type: 3}
       propertyPath: m_Sprite
       value: 
@@ -13088,7 +13144,6 @@ RectTransform:
   m_Children:
   - {fileID: 896992303}
   - {fileID: 1690239232}
-  - {fileID: 1340340298}
   - {fileID: 1177202232}
   m_Father: {fileID: 1696209137}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
@@ -13226,6 +13281,10 @@ PrefabInstance:
     - target: {fileID: 8312585080871323507, guid: 22eb81f22376b8649baac9ab3073fef4, type: 3}
       propertyPath: m_Name
       value: Frame(Giorno)
+      objectReference: {fileID: 0}
+    - target: {fileID: 8312585080871323507, guid: 22eb81f22376b8649baac9ab3073fef4, type: 3}
+      propertyPath: m_IsActive
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 8721334548864761176, guid: 22eb81f22376b8649baac9ab3073fef4, type: 3}
       propertyPath: m_Sprite

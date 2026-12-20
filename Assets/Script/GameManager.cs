@@ -16,7 +16,9 @@ public class GameManager : MonoBehaviour
     [SerializeField] private Sprite romeBackground;
 
     [Header("Screens")]
+    [SerializeField] private GameObject gameStartScreen;
     [SerializeField] private GameObject normalSlotScreen;
+    [SerializeField] private CanvasGroup normalSlotCanvasGroup;
     [SerializeField] private GameObject assassinTeamScreen;
     [SerializeField] private GameObject bossScreen;
 
@@ -55,19 +57,191 @@ public class GameManager : MonoBehaviour
     private bool isSpinning = false;
     private bool firstSpin = true;
 
-    // 日別Powerの二重加算防止
     private int lastAddedDailyPowerDay = 0;
-
-    // ボスエンディングスコアの二重加算防止
     private bool bossEndingScoreApplied = false;
 
-    // 現在の累積総合力を取得
+    // =====================================
+    // 初期設定
+    // =====================================
+
+    private void Awake()
+    {
+        RegisterScreenButtons();
+
+        // Slot Panelは常時Active
+        if (normalSlotScreen != null)
+            normalSlotScreen.SetActive(true);
+
+        // 初期状態はSlot Panel非表示
+        SetNormalSlotVisible(false);
+    }
+
+    private void RegisterScreenButtons()
+    {
+        // Game Start
+        if (gameStartScreen != null)
+        {
+            Button startButton =
+                gameStartScreen.GetComponentInChildren<Button>(true);
+
+            if (startButton != null)
+                startButton.onClick.AddListener(StartNewGame);
+            else
+                Debug.LogError("Game StartのButtonが見つかりません。");
+        }
+        else
+        {
+            Debug.LogError("Game Start Screenが未設定です。");
+        }
+
+        // 暗殺者敗北エンディング
+        RegisterEndingButton(assassinDefeatEnding);
+
+        // ボスエンディング
+        if (bossEndings != null)
+        {
+            foreach (GameObject ending in bossEndings)
+            {
+                RegisterEndingButton(ending);
+            }
+        }
+    }
+
+    private void RegisterEndingButton(GameObject ending)
+    {
+        if (ending == null)
+            return;
+
+        Button button =
+            ending.GetComponentInChildren<Button>(true);
+
+        if (button != null)
+            button.onClick.AddListener(ReturnToGameStart);
+        else
+            Debug.LogError(ending.name + " にButtonがありません。");
+    }
+
+    // =====================================
+    // Slot Panel表示制御
+    // =====================================
+
+    private void SetNormalSlotVisible(bool visible)
+    {
+        if (normalSlotCanvasGroup == null)
+        {
+            Debug.LogError("Normal Slot Canvas Groupが未設定です。");
+            return;
+        }
+
+        normalSlotCanvasGroup.alpha = visible ? 1f : 0f;
+        normalSlotCanvasGroup.interactable = visible;
+        normalSlotCanvasGroup.blocksRaycasts = visible;
+    }
+
+    // =====================================
+    // Game Start
+    // =====================================
+
+    private void StartNewGame()
+    {
+        Debug.Log("Game Start：ゲーム開始");
+
+        ResetGameData();
+
+        HideAllEndings();
+
+        if (assassinTeamScreen != null)
+            assassinTeamScreen.SetActive(false);
+
+        if (bossScreen != null)
+            bossScreen.SetActive(false);
+
+        if (gameStartScreen != null)
+            gameStartScreen.SetActive(false);
+
+        SetNormalSlotVisible(true);
+    }
+
+    // =====================================
+    // Game OverからGame Startへ
+    // =====================================
+
+    private void ReturnToGameStart()
+    {
+        Debug.Log("Game Over：Game Startへ戻ります");
+
+        if (bossBattleController != null)
+            bossBattleController.StopBattle();
+
+        if (assassinBattleController != null)
+            assassinBattleController.StopBattle();
+
+        ResetGameData();
+
+        HideBattleScreens();
+        HideAllEndings();
+
+        SetNormalSlotVisible(false);
+
+        if (gameStartScreen != null)
+            gameStartScreen.SetActive(true);
+    }
+
+    // =====================================
+    // ゲームデータ初期化
+    // =====================================
+
+    private void ResetGameData()
+    {
+        day = 1;
+        currentTeamPower = 0;
+        defeatedAssassinName = "";
+
+        isSpinning = false;
+        firstSpin = true;
+
+        lastAddedDailyPowerDay = 0;
+        bossEndingScoreApplied = false;
+
+        if (dayText != null)
+            dayText.text = "1";
+
+        if (normalTeamPowerText != null)
+            normalTeamPowerText.text = "0";
+
+        if (assassinTeamPowerText != null)
+            assassinTeamPowerText.text = "0";
+
+        if (teamPowerText3 != null)
+            teamPowerText3.text = "0";
+
+        if (teamPowerText4 != null)
+            teamPowerText4.text = "0";
+
+        if (teamPowerText5 != null)
+            teamPowerText5.text = "0";
+
+        if (defeatedAssassinText != null)
+            defeatedAssassinText.text = "";
+
+        if (finalScoreText != null)
+            finalScoreText.text = "0";
+
+        if (backgroundImage != null)
+            backgroundImage.sprite = romeBackground;
+
+        Debug.Log("ゲームデータ初期化完了");
+    }
+
+    // =====================================
+    // Team Power
+    // =====================================
+
     public int GetTeamPower()
     {
         return currentTeamPower;
     }
 
-    // Day1～8のPower加算
     public void AddDailyTeamPower(int power)
     {
         if (day < 1 || day > 8)
@@ -90,7 +264,6 @@ public class GameManager : MonoBehaviour
         }
 
         lastAddedDailyPowerDay = day;
-
         currentTeamPower += power;
 
         UpdateTeamPowerDisplay();
@@ -102,7 +275,6 @@ public class GameManager : MonoBehaviour
         );
     }
 
-    // Day9の暗殺者撃破Power加算
     public void AddTeamPower(int power)
     {
         if (power <= 0)
@@ -122,7 +294,6 @@ public class GameManager : MonoBehaviour
         );
     }
 
-    // Day1～8のTeamPower表示更新
     private void UpdateTeamPowerDisplay()
     {
         if (normalTeamPowerText != null)
@@ -132,7 +303,10 @@ public class GameManager : MonoBehaviour
             assassinTeamPowerText.text = currentTeamPower.ToString();
     }
 
-    // 敗北した暗殺者名を登録
+    // =====================================
+    // 敗北した暗殺者
+    // =====================================
+
     public void SetDefeatedAssassinName(string name)
     {
         defeatedAssassinName = name;
@@ -149,6 +323,10 @@ public class GameManager : MonoBehaviour
         return defeatedAssassinName;
     }
 
+    // =====================================
+    // Day進行
+    // =====================================
+
     public void OnSlotButton()
     {
         if (isSpinning) return;
@@ -158,11 +336,14 @@ public class GameManager : MonoBehaviour
         if (!firstSpin)
         {
             day++;
-            dayText.text = day.ToString("0");
+
+            if (dayText != null)
+                dayText.text = day.ToString("0");
 
             if (day == 5)
             {
-                backgroundImage.sprite = venetiaBackground;
+                if (backgroundImage != null)
+                    backgroundImage.sprite = venetiaBackground;
             }
             else if (day == 9)
             {
@@ -173,10 +354,16 @@ public class GameManager : MonoBehaviour
 
         firstSpin = false;
 
-        animeController.PlayAnime();
+        if (animeController != null)
+            animeController.PlayAnime();
+        else
+            Debug.LogError("AnimeControllerが未設定です。");
     }
 
-    // Day9：暗殺者チーム戦開始
+    // =====================================
+    // 暗殺者チーム戦
+    // =====================================
+
     private void StartAssassinTeamBattle()
     {
         Debug.Log("Day9：暗殺者チーム戦開始");
@@ -189,8 +376,7 @@ public class GameManager : MonoBehaviour
 
         HideAllEndings();
 
-        if (normalSlotScreen != null)
-            normalSlotScreen.SetActive(false);
+        SetNormalSlotVisible(false);
 
         if (assassinTeamScreen != null)
             assassinTeamScreen.SetActive(true);
@@ -203,7 +389,6 @@ public class GameManager : MonoBehaviour
             Debug.LogError("AssassinBattleControllerが未設定です。");
     }
 
-    // 暗殺者登場時の背景変更
     public void ChangeAssassinBattleBackground(int defeatedCount)
     {
         if (assassinBattleBackground == null)
@@ -239,17 +424,13 @@ public class GameManager : MonoBehaviour
         Debug.Log(defeatedCount + "人目：背景変更");
     }
 
-    // 暗殺者チームに敗北
     public void OnAssassinBattleDefeated()
     {
-        Debug.Log(
-            "暗殺者チームに敗北：" + defeatedAssassinName
-        );
+        Debug.Log("暗殺者チームに敗北：" + defeatedAssassinName);
 
         ShowAssassinDefeatEnding();
     }
 
-    // 暗殺者7人全員撃破
     public void OnAssassinBattleCleared()
     {
         Debug.Log("暗殺者7人全員撃破");
@@ -260,7 +441,10 @@ public class GameManager : MonoBehaviour
         StartBossBattle();
     }
 
-    // 大ボス戦開始
+    // =====================================
+    // 大ボス戦
+    // =====================================
+
     private void StartBossBattle()
     {
         Debug.Log("大ボス戦開始");
@@ -281,7 +465,10 @@ public class GameManager : MonoBehaviour
             Debug.LogError("BossBattleControllerが未設定です。");
     }
 
-    // End(3)：暗殺者敗北エンディング
+    // =====================================
+    // 暗殺者敗北エンディング
+    // =====================================
+
     public void ShowAssassinDefeatEnding()
     {
         Debug.Log("暗殺者敗北エンディング表示");
@@ -305,10 +492,10 @@ public class GameManager : MonoBehaviour
             finalScoreText.text = currentTeamPower.ToString();
     }
 
-    // 大ボス戦エンディング
-    // ending 0：End
-    // ending 1：End(2)
-    // ending 2：End(3)
+    // =====================================
+    // ボスエンディング
+    // =====================================
+
     public void ShowBossEnding(int ending)
     {
         Debug.Log("大ボス戦 Ending " + ending);
@@ -325,7 +512,6 @@ public class GameManager : MonoBehaviour
             return;
         }
 
-        // エンディング表示前にスコア加算
         ApplyBossEndingScore(ending);
 
         HideBattleScreens();
@@ -344,8 +530,7 @@ public class GameManager : MonoBehaviour
             bossEndings[ending].SetActive(true);
 
             Debug.Log(
-                "大ボス戦 Ending " + ending +
-                " 表示完了"
+                "大ボス戦 Ending " + ending + " 表示完了"
             );
         }
         else
@@ -356,7 +541,6 @@ public class GameManager : MonoBehaviour
         }
     }
 
-    // ボスエンディング別スコア加算
     private void ApplyBossEndingScore(int ending)
     {
         if (bossEndingScoreApplied)
@@ -371,19 +555,16 @@ public class GameManager : MonoBehaviour
         switch (ending)
         {
             case 0:
-                // End：+200 → TeamPower TMP(3)
                 bonusPower = 200;
                 targetText = teamPowerText3;
                 break;
 
             case 1:
-                // End(2)：+100 → TeamPower TMP(4)
                 bonusPower = 100;
                 targetText = teamPowerText4;
                 break;
 
             case 2:
-                // End(3)：+50 → TeamPower TMP(5)
                 bonusPower = 50;
                 targetText = teamPowerText5;
                 break;
@@ -397,15 +578,11 @@ public class GameManager : MonoBehaviour
         bossEndingScoreApplied = true;
 
         if (targetText != null)
-        {
             targetText.text = currentTeamPower.ToString();
-        }
         else
-        {
             Debug.LogError(
-                "エンディング用TeamPower TMPがInspectorに設定されていません。"
+                "エンディング用TeamPower TMPが未設定です。"
             );
-        }
 
         if (finalScoreText != null)
             finalScoreText.text = currentTeamPower.ToString();
@@ -416,11 +593,13 @@ public class GameManager : MonoBehaviour
         );
     }
 
-    // 戦闘画面をすべて閉じる
+    // =====================================
+    // 画面制御
+    // =====================================
+
     private void HideBattleScreens()
     {
-        if (normalSlotScreen != null)
-            normalSlotScreen.SetActive(false);
+        SetNormalSlotVisible(false);
 
         if (assassinTeamScreen != null)
             assassinTeamScreen.SetActive(false);
@@ -429,7 +608,6 @@ public class GameManager : MonoBehaviour
             bossScreen.SetActive(false);
     }
 
-    // エンディングをすべて閉じる
     private void HideAllEndings()
     {
         if (gameEndRoot != null)
@@ -448,7 +626,10 @@ public class GameManager : MonoBehaviour
         }
     }
 
-    // 全リール停止通知
+    // =====================================
+    // リール停止通知
+    // =====================================
+
     public void OnAllReelsStopped()
     {
         Debug.Log("全リール停止通知を受信");
