@@ -3248,7 +3248,7 @@ MonoBehaviour:
     holdDuration: 0.5
     useShake: 1
     shakeTarget: 1
-    shakeStrength: 10
+    shakeStrength: 15
     shakeDuration: 2
   - cutInType: 2
     cutInSprite: {fileID: 21300000, guid: 8f755f9cafd08d04e9a65beb829815e5, type: 3}
@@ -3257,7 +3257,7 @@ MonoBehaviour:
     holdDuration: 0.5
     useShake: 1
     shakeTarget: 1
-    shakeStrength: 10
+    shakeStrength: 15
     shakeDuration: 2
   - cutInType: 3
     cutInSprite: {fileID: 21300000, guid: 483594a9b33876345a1f4a6695fba7fc, type: 3}

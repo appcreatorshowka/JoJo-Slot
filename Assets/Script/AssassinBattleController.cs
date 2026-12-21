@@ -47,7 +47,7 @@ public class AssassinBattleController : MonoBehaviour
     // 総合力の閾値
     private readonly int[] powerThresholds =
     {
-        400, 380, 360, 340, 320, 300, 0
+        400, 375, 350, 325, 300, 280, 0
     };
 
     // 撃破確率テーブル
