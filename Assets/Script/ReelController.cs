@@ -600,6 +600,19 @@ public class ReelController : MonoBehaviour
         powerText.text = currentPower.ToString();
     }
 
+    // Power初期化（新しいゲーム開始時）
+    public void ResetPower()
+    {
+        if (powerText != null)
+            powerText.text = "00";
+
+        Result = null;
+        targetResult = null;
+        forcedResult = null;
+
+        Debug.Log(name + "：Powerを00に初期化しました");
+    }
+
     // 強制結果指定
     public void SetForcedResult(int result)
     {

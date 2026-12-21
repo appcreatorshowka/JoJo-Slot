@@ -27,6 +27,9 @@ public class GameManager : MonoBehaviour
     [SerializeField] private GameObject assassinDefeatEnding;
     [SerializeField] private GameObject[] bossEndings = new GameObject[3];
 
+    [Header("Reel Manager")]
+    [SerializeField] private ReelManager reelManager;
+
     [Header("Team Power")]
     [SerializeField] private TMP_Text normalTeamPowerText;
     [SerializeField] private TMP_Text assassinTeamPowerText;
@@ -65,7 +68,7 @@ public class GameManager : MonoBehaviour
     // =====================================
 
     private void Awake()
-    { 
+    {
         QualitySettings.vSyncCount = 0;
         Application.targetFrameRate = 60;
 
@@ -199,6 +202,16 @@ public class GameManager : MonoBehaviour
         day = 1;
         currentTeamPower = 0;
         defeatedAssassinName = "";
+
+        // ReelManager経由で8個のリールを初期化
+        if (reelManager != null)
+        {
+            reelManager.ResetAllReelsPower();
+        }
+        else
+        {
+            Debug.LogError("GameManagerのReel Managerが未設定です。");
+        }
 
         isSpinning = false;
         firstSpin = true;

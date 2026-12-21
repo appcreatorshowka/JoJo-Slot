@@ -10726,6 +10726,7 @@ MonoBehaviour:
   - {fileID: 547326202}
   - {fileID: 1663085870}
   - {fileID: 1533098906}
+  reelManager: {fileID: 303999807}
   normalTeamPowerText: {fileID: 1466348479}
   assassinTeamPowerText: {fileID: 945862738}
   teamPowerText3: {fileID: 780221610}
